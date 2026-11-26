@@ -20,7 +20,6 @@ public class IngredientAdditionalServiceImpl implements IngredientAdditionalServ
     public IngredientAdditionalResponseDto handle(IngredientAdditionalRequestDto ingredientAdditionalRequestDto) {
         Ingredient ingredient = ingredientAdditionalMapper.map(ingredientAdditionalRequestDto);
         ingredientAdditionalRepository.save(ingredient);
-
         return ingredientAdditionalMapper.map(SUCCESS_ADDITIONAL_MESSAGE);
     }
 }
