@@ -37,21 +37,17 @@ public interface RecipeListMapper {
     @Mapping(target = "last",          source = "pageData.last")
     RecipeListResponseV1 map(RecipeListDto dto);
 
+
+
+    @Mapper(uses = RecipeListMapperLibrary.map)
     default RecipeListDto map(Page<Recipe> recipes){
         List<RecipeCardDto> mapped = recipes.getContent()
                 .stream()
                 .map(this::map)
                 .toList();
-        PageDataDto pageDataDto = mapPageData(recipes);
+        PageDataDto pageDataDto = map(recipes);
         return new RecipeListDto(mapped, pageDataDto);
     }
 
-    default PageDataDto mapPageData(Page<?> page){
-        return new PageDataDto(
-                page.getNumber(),
-                page.getSize(),
-                page.getTotalElements(),
-                page.getTotalPages(),
-                page.isLast());
-    }
+
 }

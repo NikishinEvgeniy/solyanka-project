@@ -30,6 +30,7 @@ class RecipeListControllerTest extends AbstractIntegrationTest {
         final int RECIPES_COUNT_IN_DATABASE = 5;
         final int PAGE = 0;
         final int LIMIT = 4;
+
         // Act && Assert
         mockMvc.perform(get("/api/v1/recipes?page={page}&limit={limit}", PAGE, LIMIT).with(jwt()))
                 .andExpect(status().isOk())
