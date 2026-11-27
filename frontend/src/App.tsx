@@ -15,7 +15,6 @@ function App() {
         <Route path="/recipes/:id/edit" element={<RecipeEditPage />} />
         <Route path="/recipes/:id" element={<RecipePage />} />
         <Route path="/my-recipes" element={<div>Мои рецепты</div>} />
-        <Route path="/favorites" element={<div>Избранное</div>} />
         <Route path="/profile" element={<ProfilePage />} />
         <Route path="/products" element={<TestModalPage/>} />
         <Route path="*" element={<Navigate to="/" replace />} />

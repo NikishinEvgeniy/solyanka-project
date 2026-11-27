@@ -13,16 +13,6 @@ export function RecipesListPageContent() {
   const { data: allRecipes, isLoading, isError, refetch } = useRecipes()
 
   const [selectedPage, setPage] = useState(1)
-  const [favorites, setFavorites] = useState<Set<number>>(new Set())
-
-  const toggleFavorite = (id: number) => {
-    setFavorites((prev) => {
-      const next = new Set(prev)
-      if (next.has(id)) next.delete(id)
-      else next.add(id)
-      return next
-    })
-  }
 
   // --- КЛИЕНТСКАЯ ПАГИНАЦИЯ ---
   const totalItems = allRecipes?.length ?? 0
@@ -77,8 +67,6 @@ export function RecipesListPageContent() {
       {showGrid && (
         <RecipesList
           recipes={currentRecipes}
-          favorites={favorites}
-          onToggleFavorite={toggleFavorite}
           isLoading={isLoadingFirst}
           skeletonCount={PAGE_SIZE}
         />
