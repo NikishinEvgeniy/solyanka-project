@@ -20,6 +20,7 @@ public interface RecipeAdditionalMapper {
     @Mapping(target = "imageUrl", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "updatedAt", ignore = true)
+    @Mapping(target = "ingredients", ignore = true)
     @Mapping(target = "authorId", source = "recipeAdditionalRequestDto", qualifiedByName = "currentAuthorId")
     Recipe map(RecipeAdditionalRequestDto recipeAdditionalRequestDto);
 

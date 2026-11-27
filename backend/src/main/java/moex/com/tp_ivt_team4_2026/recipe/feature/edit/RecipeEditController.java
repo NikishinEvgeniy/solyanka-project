@@ -21,8 +21,8 @@ public class RecipeEditController implements RecipeEditApi {
 
     @Override
     public ResponseEntity<EditRecipeResponseV1> editRecipe(Long id, String title, String description, MultipartFile image) {
-        RecipeEditRequestDto recipeEditRequestDto = recipeEditMapper.map(title, description);
-        RecipeEditResponseDto editResponseDto = recipeEditService.handle(id, recipeEditRequestDto);
+        RecipeEditRequestDto recipeEditRequestDto = recipeEditMapper.map(id, title, description);
+        RecipeEditResponseDto editResponseDto = recipeEditService.handle(recipeEditRequestDto);
         return ResponseEntity
                 .status(HttpStatus.OK)
                 .body(recipeEditMapper.map(editResponseDto));

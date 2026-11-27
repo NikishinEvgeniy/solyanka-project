@@ -13,14 +13,14 @@ import org.mapstruct.MappingTarget;
 @Mapper(config = MapperConfiguration.class, uses = CurrentUserIdMapper.class)
 public interface RecipeEditMapper {
 
-    RecipeEditRequestDto map(String title, String description);
+    RecipeEditRequestDto map(Long id, String title, String description);
 
     RecipeEditResponseDto map(Recipe recipe);
 
-    @Mapping(target = "id", ignore = true)
     @Mapping(target = "imageUrl", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "updatedAt", ignore = true)
+    @Mapping(target = "ingredients", ignore = true)
     @Mapping(target = "authorId", source = ".", qualifiedByName = "currentAuthorId")
     Recipe map(RecipeEditRequestDto dto);
 
@@ -30,7 +30,8 @@ public interface RecipeEditMapper {
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "updatedAt", ignore = true)
     @Mapping(target = "authorId", ignore = true)
-    void updateEntityFromDto(RecipeEditRequestDto dto, @MappingTarget Recipe recipe);
+    @Mapping(target = "ingredients", ignore = true)
+    void updateEntityFromDto(@MappingTarget Recipe recipe, RecipeEditRequestDto dto);
 
     EditRecipeResponseV1 map(RecipeEditResponseDto EditResponseDto);
 }
