@@ -1,24 +1,38 @@
 import { useId } from 'react'
+import checkIcon from '../assets/check.svg'
+import editIcon from '../assets/edit.svg'
 import type { IngredientRow, IngredientRowErrors } from '../model/ingredientsValidation'
 
 type Props = {
   row: IngredientRow
   errors?: IngredientRowErrors
   number: number
+  locked?: boolean
+  onEdit?: () => void
+  onSave?: () => void
+  onCancel?: () => void
   onChooseProduct: () => void
   onFieldChange: (field: 'unit' | 'amount', value: string) => void
   onRemove: () => void
 }
 
-export default function IngredientFormRow({ row, errors, number, onChooseProduct, onFieldChange, onRemove }: Props) {
+export default function IngredientFormRow({
+  row, errors, number, locked, onEdit, onSave, onCancel, onChooseProduct, onFieldChange, onRemove,
+}: Props) {
   const id = useId()
 
   return (
-    <li className="ingf__row">
+    <li className="ingf__row" onKeyDown={(event) => {
+      if (onSave && event.key === 'Enter' && event.target instanceof HTMLInputElement) {
+        event.preventDefault()
+        onSave()
+      }
+    }}>
       <div className="ingf__cell">
         <label className="ingf__label" htmlFor={`${id}-product`}>Название ингредиента *</label>
         <button
           type="button"
+          disabled={locked}
           id={`${id}-product`}
           className={`ingf__picker${row.product ? '' : ' is-empty'}`}
           aria-haspopup="dialog"
@@ -35,6 +49,7 @@ export default function IngredientFormRow({ row, errors, number, onChooseProduct
         <label className="ingf__label" htmlFor={`${id}-unit`}>Единица измерения *</label>
         <input
           type="text"
+          disabled={locked}
           id={`${id}-unit`}
           className="ingf__field"
           placeholder="Например, г или пучок"
@@ -52,6 +67,7 @@ export default function IngredientFormRow({ row, errors, number, onChooseProduct
         <label className="ingf__label" htmlFor={`${id}-amount`}>Количество *</label>
         <input
           id={`${id}-amount`}
+          disabled={locked}
           className="ingf__field"
           inputMode="decimal"
           autoComplete="off"
@@ -64,14 +80,30 @@ export default function IngredientFormRow({ row, errors, number, onChooseProduct
         {errors?.amount && <p className="ingf__error" id={`${id}-amount-error`} role="alert">{errors?.amount}</p>}
       </div>
 
-      <button
-        type="button"
-        className="ingf__remove"
-        aria-label={`Удалить ингредиент ${number}${row.product ? `: ${row.product.title}` : ''}`}
-        onClick={onRemove}
-      >
-        ✕
-      </button>
+      {onSave ? (
+        <>
+          <button type="button" className="ingf__row-action ingf__save" aria-label={`Сохранить ингредиент ${number}`} onClick={onSave}>
+            <img src={checkIcon} alt="" width={18} height={13} />
+          </button>
+          <button type="button" className="ingf__row-action" aria-label={`Отменить редактирование ингредиента ${number}`} onClick={onCancel}>
+            <span aria-hidden="true">✕</span>
+          </button>
+        </>
+      ) : (
+        <>
+          {onEdit && <button type="button" className="ingf__row-action" aria-label={`Редактировать ингредиент ${number}`} onClick={onEdit}>
+            <img src={editIcon} alt="" width={28} height={28} />
+          </button>}
+          <button
+            type="button"
+            className="ingf__remove"
+            aria-label={`Удалить ингредиент ${number}${row.product ? `: ${row.product.title}` : ''}`}
+            onClick={onRemove}
+          >
+            <span aria-hidden="true">✕</span>
+          </button>
+        </>
+      )}
     </li>
   )
 }
