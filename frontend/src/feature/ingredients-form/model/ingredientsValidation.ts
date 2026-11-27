@@ -1,6 +1,6 @@
-import type { Product } from '../productsList/model/Product'
+import type { Product } from '../../productsList/model/Product'
 
-export const INGREDIENT_UNITS = ['г', 'кг', 'мл', 'л', 'шт', 'ч. л.', 'ст. л.', 'щепотка'] as const
+export type IngredientPayload = { product_id: number; amount: number; unit: string }
 
 export type IngredientRow = {
   key: string
@@ -16,7 +16,7 @@ let counter = 0
 
 export function createIngredientRow(): IngredientRow {
   counter += 1
-  return { key: `ingredient-${counter}`, product: null, unit: INGREDIENT_UNITS[0], amount: '' }
+  return { key: `ingredient-${counter}`, product: null, unit: '', amount: '' }
 }
 
 /** Приводит ввод пользователя («0,5», « 250 ») к числу с точкой или возвращает null. */
@@ -41,8 +41,10 @@ export function validateIngredients(rows: IngredientRow[]): IngredientsErrors {
       seen.set(row.product.id, row.key)
     }
 
-    if (!(INGREDIENT_UNITS as readonly string[]).includes(row.unit)) {
-      rowErrors.unit = 'Выберите единицу измерения'
+    if (!row.unit.trim()) {
+      rowErrors.unit = 'Укажите единицу измерения'
+    } else if (row.unit.trim().length > 50) {
+      rowErrors.unit = 'Введите не более 50 символов'
     }
 
     if (!row.amount.trim()) {
@@ -63,10 +65,10 @@ export function hasIngredientErrors(errors: IngredientsErrors): boolean {
   return Object.keys(errors).length > 0
 }
 
-export function toIngredientsPayload(rows: IngredientRow[]) {
+export function toIngredientsPayload(rows: IngredientRow[]): IngredientPayload[] {
   return rows.map((row) => ({
     product_id: row.product!.id,
     amount: parseAmount(row.amount)!,
-    unit: row.unit,
+    unit: row.unit.trim(),
   }))
 }

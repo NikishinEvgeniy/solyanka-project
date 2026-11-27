@@ -10,6 +10,7 @@ type ServerRecipe = {
 
 type RecipesResponse = {
   recipes: ServerRecipe[];
+  last: boolean;
 };
 
 const extractErrorMessage = async (response: Response): Promise<string> => {
@@ -22,19 +23,23 @@ const extractErrorMessage = async (response: Response): Promise<string> => {
 };
 
 export async function fetchRecipes(token: string, signal?: AbortSignal) {
-  const response = await fetch(`${recipeApiBase}/api/v1/recipes`, {
-    signal,
-    headers: { Authorization: `Bearer ${token}` },
-  });
+  const recipes: ServerRecipe[] = [];
+  for (let page = 0; ; page += 1) {
+    const response = await fetch(`${recipeApiBase}/api/v1/recipes?page=${page}&limit=100`, {
+      signal,
+      headers: { Authorization: `Bearer ${token}` },
+    });
 
-  if (!response.ok) {
-    throw new Error(await extractErrorMessage(response));
+    if (!response.ok) {
+      throw new Error(await extractErrorMessage(response));
+    }
+
+    const data = (await response.json()) as RecipesResponse;
+    recipes.push(...data.recipes);
+    if (data.last !== false) break;
   }
 
-  const data = (await response.json()) as RecipesResponse;
-
-  // Преобразуем данные для удобства фронтенда
-  return data.recipes.map((item) => ({
+  return recipes.map((item) => ({
     id: item.id,
     title: item.title,
     imageUrl: item.image_url,

@@ -4,8 +4,8 @@ import {
   hasIngredientErrors,
   toIngredientsPayload,
   validateIngredients,
-} from '../ingredientsValidation'
-import type { IngredientRow, IngredientsErrors } from '../ingredientsValidation'
+} from '../model/ingredientsValidation'
+import type { IngredientRow, IngredientRowErrors, IngredientsErrors } from '../model/ingredientsValidation'
 
 /**
  * Состояние формы ингредиентов. Хук держит страница, а компонент <IngredientsForm form={...} />
@@ -32,7 +32,25 @@ export function useIngredientsForm(initialRows: IngredientRow[] = []) {
 
   const addRow = useCallback(() => setRows((current) => [...current, createIngredientRow()]), [])
 
-  return { rows, errors, setRows, setErrors, addRow, validate, toPayload, reset }
+  function updateRow(key: string, patch: Partial<IngredientRow>, field: keyof IngredientRowErrors) {
+    setRows(current => current.map(row => row.key === key ? { ...row, ...patch } : row))
+    setErrors(current => {
+      const rowErrors = { ...current[key] }
+      delete rowErrors[field]
+      return { ...current, [key]: Object.keys(rowErrors).length ? rowErrors : undefined }
+    })
+  }
+
+  function removeRow(key: string) {
+    setRows(current => current.filter(row => row.key !== key))
+    setErrors(current => {
+      const remaining = { ...current }
+      delete remaining[key]
+      return remaining
+    })
+  }
+
+  return { rows, errors, addRow, updateRow, removeRow, validate, toPayload, reset }
 }
 
 export type IngredientsFormState = ReturnType<typeof useIngredientsForm>
