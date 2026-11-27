@@ -29,6 +29,37 @@
   font-weight: 700;
 }
 
+.ingf--editable {
+  --ingf-control-size: 48px;
+  --ingf-columns: minmax(0, 1fr) minmax(118px, 16%) minmax(90px, 11%) repeat(2, var(--ingf-control-size));
+  --ingf-danger: #b35433;
+}
+.ingf--editable .ingf__head,
+.ingf--editable .ingf__row { column-gap: clamp(10px, 1.45vw, 28px); }
+.ingf--editable .ingf__rows { gap: 20px; }
+.ingf--editable .ingf__picker { font-family: inherit; font-weight: 400; }
+.ingf--editable .ingf__picker:disabled,
+.ingf--editable .ingf__field:disabled { opacity: 1; cursor: default; -webkit-text-fill-color: currentColor; }
+.ingf .ingf__row-action {
+  width: var(--ingf-control-size);
+  height: var(--ingf-control-size);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: white;
+  color: #111;
+  font-family: inherit;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+.ingf .ingf__save { background: #c5c88a; color: white; }
+.ingf .ingf__row-action:focus-visible { outline: 2px solid var(--ingf-accent); outline-offset: 2px; }
+.ingf--editable .ingf__add { min-height: 48px; min-width: min(226px, 100%); }
+
 .ingf__head,
 .ingf__row {
   display: grid;
@@ -56,7 +87,7 @@
 .ingf .ingf__field {
   display: block;
   width: 100%;
-  height: 38px;
+  height: var(--ingf-control-size, 38px);
   margin: 0;
   padding: 0 14px;
   border: 1px solid #dfe3df;
@@ -82,8 +113,8 @@
 .ingf__error { margin: 6px 0 0; color: var(--ingf-error); font-size: 15px; }
 
 .ingf .ingf__remove {
-  width: 38px;
-  height: 38px;
+  width: var(--ingf-control-size, 38px);
+  height: var(--ingf-control-size, 38px);
   padding: 0;
   display: grid;
   place-items: center;
@@ -149,5 +180,17 @@
   .ingf__row { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 10px; }
   .ingf__label { font-size: 15px; }
   .ingf .ingf__field, .ingf .ingf__picker { min-height: 44px; padding-inline: 8px; font-size: 16px; }
-  .ingf .ingf__remove { grid-column: 2; justify-self: end; width: 44px; height: 44px; }
+  .ingf .ingf__remove {
+    grid-column: 2;
+    justify-self: end;
+    width: var(--ingf-control-size, 44px);
+    height: var(--ingf-control-size, 44px);
+  }
+}
+
+@media (max-width: 760px) {
+  .ingf--editable .ingf__row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ingf--editable .ingf__remove,
+  .ingf--editable .ingf__row-action { justify-self: end; }
+  .ingf--editable .ingf__row-action:first-of-type { justify-self: start; }
 }
