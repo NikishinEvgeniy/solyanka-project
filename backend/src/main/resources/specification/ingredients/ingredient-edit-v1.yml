@@ -1,0 +1,72 @@
+openapi: 3.0.3
+info:
+  title: Спецификация редактирования ингредиента
+  version: 1.0.0
+paths:
+  /api/v1/recipes/{recipe_id}/ingredients/{ingredient_id}:
+    put:
+      tags: [edit-ingredient]
+      operationId: EditIngredient
+      summary: Редактирование ингредиента по ID
+      parameters:
+        - name: recipe_id
+          in: path
+          required: true
+          description: Уникальный идентификатор рецепта
+          schema:
+            type: integer
+            format: int64
+            example: 20
+        - name: ingredient_id
+          in: path
+          required: true
+          description: Уникальный идентификатор ингредиента
+          schema:
+            type: integer
+            format: int64
+            example: 20
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EditIngredientRequestV1'
+      responses:
+        '200':
+          description: Успешное изменение ингредиента
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EditIngredientResponseV1'
+        '403':
+          $ref: '../responses/forbidden-v1.yml'
+        '500':
+          $ref: '../responses/internal-server-error-v1.yml'
+components:
+  schemas:
+    EditIngredientRequestV1:
+      type: object
+      required: [name, quantity, unit]
+      properties:
+        name:
+          type: string
+        quantity:
+          type: number
+          format: double
+        unit:
+          type: string
+          maxLength: 50
+    EditIngredientResponseV1:
+      type: object
+      required: [id, name, quantity, unit]
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        quantity:
+          type: number
+          format: double
+        unit:
+          type: string
