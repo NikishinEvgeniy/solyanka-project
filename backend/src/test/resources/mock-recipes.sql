@@ -9,3 +9,16 @@ INSERT INTO solyanka.recipes (title, description, image_url, author_id, created_
                                                                                                     ('Куриный суп',     'Лёгкий суп с курицей и лапшой',                            'https://img.example.com/chicken.jpg',   '88888888-8888-8888-8888-888888888888', NOW(), NOW()),
                                                                                                     ('Плов',            'Узбекский плов с бараниной и зирой',                       NULL,                                    '99999999-9999-9999-9999-999999999999', NOW(), NOW()),
                                                                                                     ('Винегрет',        'Овощной салат со свёклой и квашеной капустой',             'https://img.example.com/vinegret.jpg',   'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', NOW(), NOW());
+INSERT INTO solyanka.products (title, image_url)
+VALUES ('P1',   NULL),
+       ('P2', NULL),
+       ('P3',   NULL);
+
+INSERT INTO solyanka.ingredients (recipe_id, product_id, amount, unit)
+VALUES
+    ((SELECT id FROM solyanka.recipes  WHERE title = 'Борщ'   LIMIT 1),
+     (SELECT id FROM solyanka.products WHERE title = 'P1' LIMIT 1), 200.0, 'г'),
+    ((SELECT id FROM solyanka.recipes  WHERE title = 'Борщ'   LIMIT 1),
+     (SELECT id FROM solyanka.products WHERE title = 'P2' LIMIT 1), 300.0, 'г'),
+    ((SELECT id FROM solyanka.recipes  WHERE title = 'Борщ'   LIMIT 1),
+     (SELECT id FROM solyanka.products WHERE title = 'P3' LIMIT 1), 100.0, 'г');

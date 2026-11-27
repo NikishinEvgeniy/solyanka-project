@@ -1,33 +1,36 @@
 package moex.com.tp_ivt_team4_2026.recipe.feature.byid;
+
 import lombok.SneakyThrows;
 import moex.com.tp_ivt_team4_2026.library.AbstractIntegrationTest;
-import moex.com.tp_ivt_team4_2026.recipe.feature.byid.repository.RecipeByIdRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.web.servlet.MockMvc;
+
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
-import static org.hamcrest.Matchers.containsString;
-import org.springframework.http.MediaType;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@Sql("/mock-recipes.sql")
 @DisplayName("Проверка работоспособности домена [Recipe]")
+@Sql(value = "/mock-recipes.sql", executionPhase = Sql.ExecutionPhase.BEFORE_TEST_CLASS)
 class RecipeByIdControllerTest extends AbstractIntegrationTest {
 
     @Autowired
     private MockMvc mockMvc;
-    @Autowired
-    private RecipeByIdRepository recipeByIdRepository;
 
     @Test
     @SneakyThrows
     @DisplayName("Функционал GET [/api/v1/recipes/{id}] успешно возвращает рецепт")
     void shouldReturnRecipeWhenIncomingRequestIsApiRecipesGetById() {
         // Arrange
-        final long RECIPE_ID_IN_DATABASE = recipeByIdRepository.findAll().get(0).getId();
+        int expectedIngredientsSize = 3;
+        final long RECIPE_ID_IN_DATABASE = 1;
 
         // Act && Assert
         mockMvc.perform(get("/api/v1/recipes/{id}", RECIPE_ID_IN_DATABASE).with(jwt()))
@@ -36,7 +39,8 @@ class RecipeByIdControllerTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.id").value(RECIPE_ID_IN_DATABASE))
                 .andExpect(jsonPath("$.title").isNotEmpty())
                 .andExpect(jsonPath("$.description").isNotEmpty())
-                .andExpect(jsonPath("$.image_url").hasJsonPath());
+                .andExpect(jsonPath("$.image_url").hasJsonPath())
+                .andExpect(jsonPath("$.ingredients", hasSize(expectedIngredientsSize)));
     }
 
     @Test
