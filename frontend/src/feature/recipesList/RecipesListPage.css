@@ -30,8 +30,7 @@
   background-repeat: no-repeat;
 }
 
-.catalog-header,
-.recipe-card-list-header {
+.catalog-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -129,35 +128,6 @@
   color: inherit;
   text-decoration: underline;
   cursor: pointer;
-}
-
-.card-favorite-btn {
-  padding: 4px;
-  border: none;
-  background: transparent;
-  color: #f8f2e4;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.card-heart-icon {
-  width: 20px;
-  height: 20px;
-  fill: transparent;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  transition: fill 180ms ease, stroke 180ms ease, transform 180ms ease;
-}
-
-.card-favorite-btn:hover .card-heart-icon,
-.card-favorite-btn.is-active .card-heart-icon {
-  fill: #f8f2e4;
-  transform: scale(1.12);
 }
 
 .recipes-page .pagination-item {
