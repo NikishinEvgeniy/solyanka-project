@@ -1,3 +1,6 @@
+import { NoticeContext } from '../../../library/feedback/notice'
+import DeleteDialog from '../../../library/feedback/DeleteDialog'
+import { useState, useContext } from "react";
 import { useNavigate } from 'react-router-dom';
 import { useDeleteRecipe } from '../hooks/useDeleteRecipe';
 
@@ -8,14 +11,17 @@ interface Props {
 }
 
 export const RecipeActions = ({ recipeId, onEdit, onDelete }: Props) => {
+    const { notify } = useContext(NoticeContext);
+    const [confirming, setConfirming] = useState(false);
     const navigate = useNavigate();
     const { mutate, isPending, error } = useDeleteRecipe(() => {
+        notify('Рецепт удален');
         onDelete?.();
         navigate('/recipes');
     });
 
     const handleDelete = () => {
-        if (!confirm('Удалить рецепт?')) return;
+        setConfirming(false);
         mutate(recipeId);
     };
 
@@ -24,10 +30,11 @@ export const RecipeActions = ({ recipeId, onEdit, onDelete }: Props) => {
             <button className="btn btn-back" onClick={() => navigate('/recipes')}>Назад</button>
             <div className="btn-actions">
                 <button className="btn btn-edit" onClick={() => onEdit ? onEdit() : navigate(`/recipes/${recipeId}/edit`)}>Редактировать</button>
-                <button className="btn btn-delete" onClick={handleDelete} disabled={isPending}>
+                <button className="btn btn-delete" onClick={() => setConfirming(true)} disabled={isPending}>
                     {isPending ? 'Удаление...' : 'Удалить'}
                 </button>
             </div>
+            {confirming && <DeleteDialog title="Подтвердите удаление рецепта" onCancel={() => setConfirming(false)} onConfirm={handleDelete} />}
             {error && <p className="error">Не удалось удалить рецепт</p>}
         </div>
     );

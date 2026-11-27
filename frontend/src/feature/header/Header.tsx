@@ -1,11 +1,13 @@
 import { Link } from 'react-router-dom'
 import { useKeycloak } from '@react-keycloak/web'
 import { useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { NoticeContext } from "../../library/feedback/notice"
+import { useContext, useState } from 'react'
 import logo from '../../assets/images/logo.svg'
 
 function Header() {
     const { keycloak } = useKeycloak()
+    const { message, noticeId } = useContext(NoticeContext)
     const queryClient = useQueryClient()
     const [loggingOut, setLoggingOut] = useState(false)
     const [logoutError, setLogoutError] = useState('')
@@ -41,6 +43,7 @@ function Header() {
                 </button>
                 {logoutError && <span role="alert">{logoutError}</span>}
             </nav>
+            {message && <div key={noticeId} className="success-notice" role="status">{message}</div>}
         </header>
     )
 }

@@ -1,0 +1,54 @@
+.delete-dialog {
+  box-sizing: border-box;
+  width: min(540px, calc(100vw - 32px));
+  background: white;
+  color: #222a27;
+  border: 1px solid black;
+  border-radius: 6px;
+  text-align: center;
+  font: 700 22px/1.3 'Brygada 1918', Georgia, serif;
+}
+.delete-dialog { margin: auto; padding: 40px 16px 48px; }
+.delete-dialog::backdrop { background: rgb(0 0 0 / 30%); }
+.delete-dialog h2 { margin: 0 0 46px; font: inherit; }
+.delete-dialog-actions { display: flex; gap: 16px; justify-content: center; }
+.delete-dialog-actions button {
+  width: 143px;
+  height: 48px;
+  border: 0;
+  border-radius: 6px;
+  background: #493629;
+  color: white;
+  font: 500 14px 'Brygada 1918', Georgia, serif;
+  cursor: pointer;
+}
+.delete-dialog-actions button:last-child { background: #b55836; }
+.site-header { position: relative; }
+.success-notice {
+  box-sizing: border-box;
+  width: min(18rem, 90vw);
+  padding: 16px 24px;
+  border: 2px solid #9ab66e;
+  border-radius: 16px;
+  background: white;
+  color: #493629;
+  font: 400 1rem/normal 'Brygada 1918', Georgia, serif;
+  text-align: center;
+  pointer-events: none;
+  animation: notice-dismiss 400ms ease-in 3600ms forwards;
+}
+.site-header .success-notice {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: var(--page-padding);
+  z-index: 20;
+}
+.registration-notice { position: fixed; top: 100px; right: 16px; z-index: 1000; }
+.ingredient-notice { max-width: 100%; margin: 24px 0 0 auto; }
+@keyframes notice-dismiss {
+  to { opacity: 0; transform: translateY(-4px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .success-notice { animation-name: notice-fade; }
+}
+@keyframes notice-fade { to { opacity: 0; } }
