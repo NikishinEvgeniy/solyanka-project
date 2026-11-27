@@ -4,7 +4,8 @@ import '@fontsource/brygada-1918/cyrillic-700.css'
 import ProductsListModal from '../../productsList/ProductsListModal'
 import type { Product } from '../../productsList/model/Product'
 import type { IngredientsFormState } from '../hooks/useIngredientsForm'
-import type { IngredientRow } from '../model/ingredientsValidation'
+import { createIngredientRow, validateIngredients } from '../model/ingredientsValidation'
+import type { IngredientRow, IngredientRowErrors } from '../model/ingredientsValidation'
 import IngredientFormRow from './IngredientFormRow'
 import './IngredientsForm.css'
 
@@ -21,21 +22,44 @@ type Props = {
   className?: string
 }
 
+type Draft = { row: IngredientRow; isNew?: boolean; errors?: IngredientRowErrors }
+
 export default function IngredientsForm({ form, disabled, editRows, title = 'Ингредиенты', className, emptyError }: Props) {
   const { rows, errors, updateRow, removeRow, addRow } = form
   const [pickerRowKey, setPickerRowKey] = useState<string | null>(null)
   const [deletedRow, setDeletedRow] = useState<string | null>(null)
   const [removeKey, setRemoveKey] = useState<string | null>(null)
-  const [drafts, setDrafts] = useState<Partial<Record<string, IngredientRow>>>({})
+  const [drafts, setDrafts] = useState<Record<string, Draft>>({})
   const titleId = useId()
-  const pickerRow = rows.find((row) => row.key === pickerRowKey) ?? null
-  const pickerProduct = pickerRow && (drafts[pickerRow.key] ?? pickerRow).product
+  const visibleRows = [...rows, ...Object.values(drafts).filter(draft => draft.isNew).map(draft => draft.row)]
+  const pickerRow = visibleRows.find(row => row.key === pickerRowKey) ?? null
+  const pickerProduct = pickerRow && (drafts[pickerRow.key]?.row ?? pickerRow).product
+
+  function addIngredient() {
+    if (!editRows) {
+      addRow()
+      return
+    }
+    const row = createIngredientRow()
+    setDrafts(current => ({ ...current, [row.key]: { row, isNew: true } }))
+  }
 
   function changeDraft(key: string, patch: Partial<IngredientRow>) {
     setDrafts(current => {
       const draft = current[key]
-      return draft ? { ...current, [key]: { ...draft, ...patch } } : current
+      return draft ? { ...current, [key]: { ...draft, row: { ...draft.row, ...patch }, errors: undefined } } : current
     })
+  }
+
+  function saveDraft({ row, isNew }: Draft) {
+    const rowErrors = validateIngredients([...rows.filter(item => item.key !== row.key), row])[row.key]
+    if (rowErrors) {
+      setDrafts(current => ({ ...current, [row.key]: { row, isNew, errors: rowErrors } }))
+      return
+    }
+    if (isNew) addRow(row)
+    else updateRow(row.key, row)
+    finishEdit(row.key)
   }
 
   function finishEdit(key: string) {
@@ -59,7 +83,7 @@ export default function IngredientsForm({ form, disabled, editRows, title = 'И�
     <fieldset className={editRows ? 'ingf ingf--editable' : 'ingf'} disabled={disabled} aria-labelledby={titleId}>
       <h2 className="ingf__title" id={titleId}>{title}</h2>
 
-      {rows.length > 0 ? (
+      {visibleRows.length > 0 ? (
         <>
           <div className="ingf__head" aria-hidden="true">
             <span>Название ингредиента *</span>
@@ -69,20 +93,17 @@ export default function IngredientsForm({ form, disabled, editRows, title = 'И�
           </div>
 
           <ul className="ingf__rows">
-            {rows.map((row, index) => {
+            {visibleRows.map((row, index) => {
               const draft = drafts[row.key]
               return (
                 <IngredientFormRow
                   key={row.key}
-                  row={draft ?? row}
-                  errors={errors[row.key]}
+                  row={draft?.row ?? row}
+                  errors={draft ? draft.errors : errors[row.key]}
                   number={index + 1}
                   locked={editRows && !draft}
-                  onEdit={editRows ? () => setDrafts(current => ({ ...current, [row.key]: row })) : undefined}
-                  onSave={draft ? () => {
-                    updateRow(row.key, draft)
-                    finishEdit(row.key)
-                  } : undefined}
+                  onEdit={editRows ? () => setDrafts(current => ({ ...current, [row.key]: { row } })) : undefined}
+                  onSave={draft ? () => saveDraft(draft) : undefined}
                   onCancel={draft ? () => finishEdit(row.key) : undefined}
                   onChooseProduct={() => setPickerRowKey(row.key)}
                   onFieldChange={(field, value) => {
@@ -102,7 +123,7 @@ export default function IngredientsForm({ form, disabled, editRows, title = 'И�
       )}
 
       <div className="ingf__footer">
-        <button type="button" className="ingf__add" onClick={addRow}>Добавить ингредиент</button>
+        <button type="button" className="ingf__add" onClick={addIngredient}>Добавить ингредиент</button>
         <span className="ingf__hint">* Обязательные поля</span>
       </div>
 
