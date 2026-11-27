@@ -21,8 +21,8 @@ public class IngredientEditController implements EditIngredientApi {
 
     @Override
     public ResponseEntity<EditIngredientResponseV1> editIngredient (Long recipeId, Long ingredientId, EditIngredientRequestV1 editIngredientRequestV1){
-        IngredientEditRequestDto ingredientEditRequestDto = ingredientEditMapper.map(editIngredientRequestV1);
-        IngredientEditResponseDto ingredientEditResponseDto = ingredientEditService.handle(recipeId, ingredientId, ingredientEditRequestDto);
+        IngredientEditRequestDto ingredientEditRequestDto = ingredientEditMapper.map(ingredientId, editIngredientRequestV1);
+        IngredientEditResponseDto ingredientEditResponseDto = ingredientEditService.handle(ingredientEditRequestDto);
         return ResponseEntity
                 .status(HttpStatus.OK)
                 .body(ingredientEditMapper.map(ingredientEditResponseDto));
