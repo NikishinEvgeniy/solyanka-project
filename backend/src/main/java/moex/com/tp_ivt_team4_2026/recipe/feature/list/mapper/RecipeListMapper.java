@@ -1,12 +1,16 @@
 package moex.com.tp_ivt_team4_2026.recipe.feature.list.mapper;
 
 import moex.com.tp_ivt_team4_2026.library.mapstruct.MapperConfiguration;
+import moex.com.tp_ivt_team4_2026.library.paging.mapper.PagingMapper;
+import moex.com.tp_ivt_team4_2026.library.paging.model.PageDataDto;
+import moex.com.tp_ivt_team4_2026.model.RecipeCardResponseV1;
 import moex.com.tp_ivt_team4_2026.model.RecipeListResponseV1;
 import moex.com.tp_ivt_team4_2026.recipe.feature.list.model.RecipeCardDto;
 import moex.com.tp_ivt_team4_2026.recipe.feature.list.model.RecipeListDto;
 import moex.com.tp_ivt_team4_2026.recipe.model.Recipe;
-import org.apache.commons.collections4.CollectionUtils;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.springframework.data.domain.Page;
 
 import java.util.List;
 
@@ -19,20 +23,24 @@ import java.util.List;
  * @author evgeniy
  * @since 11/11/26
  */
-@Mapper(config = MapperConfiguration.class)
+@Mapper(config = MapperConfiguration.class,
+        uses = PagingMapper.class)
 public interface RecipeListMapper {
+
     RecipeCardDto map(Recipe recipe);
 
-    default RecipeListDto map(List<Recipe> recipes) {
-        if (CollectionUtils.isEmpty(recipes)) {
-            return new RecipeListDto(List.of());
-        }
-        List<RecipeCardDto> mapped = recipes
-                .stream()
-                .map(this::map)
-                .toList();
-        return new RecipeListDto(mapped);
-    }
+    RecipeCardResponseV1 map(RecipeCardDto recipeCardDto);
 
-    RecipeListResponseV1 map(RecipeListDto recipeListDto);
+    List<RecipeCardDto> map(List<Recipe> recipes);
+
+    @Mapping(target = "page",          source = "pageData.page")
+    @Mapping(target = "size",          source = "pageData.size")
+    @Mapping(target = "totalElements", source = "pageData.totalElements")
+    @Mapping(target = "totalPages",    source = "pageData.totalPages")
+    @Mapping(target = "last",          source = "pageData.last")
+    RecipeListResponseV1 map(RecipeListDto dto);
+
+    @Mapping(target = "recipes", source = "recipes.content")
+    @Mapping(target = "pageData", source = ".")
+    RecipeListDto map(Page<Recipe> recipes);
 }
