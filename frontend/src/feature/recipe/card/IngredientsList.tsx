@@ -1,13 +1,15 @@
-import type {Ingredient} from "../model/Ingredient.ts";
+import type { Ingredient } from '../model/Ingredient';
+
+const amountFormatter = new Intl.NumberFormat('ru-RU', { maximumSignificantDigits: 21 });
 
 export const IngredientsList = ({items}: { items: Ingredient[] }) => (
     <>
         <h2 className="ingredients-title">Ингредиенты</h2>
         <ul className="ingredients-list">
-            {items.map((ing, i) => (
-                <li key={`${ing.name}-${i}`}>
-                    <span>{ing.name}</span>
-                    <span>{ing.amount}</span>
+            {items.map(({ id, title, unit, amount }) => (
+                <li key={id}>
+                    <span>{title}</span>
+                    <span>{amountFormatter.format(amount)}{unit}</span>
                 </li>
             ))}
         </ul>
