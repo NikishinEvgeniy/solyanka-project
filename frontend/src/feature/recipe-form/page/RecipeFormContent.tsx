@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react'
+import { NoticeContext } from '../../../library/feedback/notice'
+import { useContext, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useKeycloak } from '@react-keycloak/web'
 import { Link, useNavigate } from 'react-router-dom'
@@ -19,6 +20,7 @@ export type RecipeFormContentProps = {
 
 export default function RecipeFormContent({ recipe, onSave }: RecipeFormContentProps) {
   const { keycloak } = useKeycloak()
+  const { notify } = useContext(NoticeContext)
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [title, setTitle] = useState(recipe?.title ?? '')
@@ -73,6 +75,7 @@ export default function RecipeFormContent({ recipe, onSave }: RecipeFormContentP
         }
       }
       await queryClient.invalidateQueries({ queryKey: ['recipe', String(saved.id)] })
+      if (!recipe) notify('Рецепт создан')
       navigate(`/recipes/${saved.id}`)
     } catch (error) {
       if (error instanceof Error && 'status' in error && error.status === 409) {
