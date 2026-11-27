@@ -30,11 +30,14 @@ export function useIngredientsForm(initialRows: IngredientRow[] = []) {
     setErrors({})
   }, [])
 
-  const addRow = useCallback(() => setRows((current) => [...current, createIngredientRow()]), [])
+  const addRow = useCallback((row = createIngredientRow()) => {
+    setRows(current => [...current, row])
+  }, [])
 
-  function updateRow(key: string, patch: Partial<IngredientRow>, field: keyof IngredientRowErrors) {
+  function updateRow(key: string, patch: Partial<IngredientRow>, field?: keyof IngredientRowErrors) {
     setRows(current => current.map(row => row.key === key ? { ...row, ...patch } : row))
     setErrors(current => {
+      if (!field) return { ...current, [key]: undefined }
       const rowErrors = { ...current[key] }
       delete rowErrors[field]
       return { ...current, [key]: Object.keys(rowErrors).length ? rowErrors : undefined }

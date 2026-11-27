@@ -41,7 +41,7 @@ export default function RecipeFormContent({ recipe, onSave }: RecipeFormContentP
     setNotice('')
     const validation = validateRecipe(title, description, image)
     setErrors(validation)
-    const ingredientsValid = ingredientsForm.validate()
+    const ingredientsValid = Boolean(recipe) || ingredientsForm.validate()
     const needsIngredient = !recipe && !savedRecipe && ingredientsForm.rows.length === 0
     setMissingIngredient(needsIngredient)
     if (Object.keys(validation).length > 0 || !ingredientsValid || needsIngredient) return
@@ -58,7 +58,7 @@ export default function RecipeFormContent({ recipe, onSave }: RecipeFormContentP
           return
         }
       }
-      const ingredients = ingredientsForm.toPayload()
+      const ingredients = recipe ? [] : ingredientsForm.toPayload()
       const saved = savedRecipe ?? await onSave(keycloak.token, title, description, image)
       setSavedRecipe(saved)
       void queryClient.invalidateQueries({ queryKey: ['recipes'] })
@@ -126,7 +126,7 @@ export default function RecipeFormContent({ recipe, onSave }: RecipeFormContentP
           />
           <IngredientsForm
             form={ingredientsForm}
-            title={recipe ? 'Новые ингредиенты' : undefined}
+            editRows={Boolean(recipe)}
             disabled={busy}
             emptyError={missingIngredient ? 'Добавьте хотя бы один ингредиент' : undefined}
             className="recipe-editor-ingredients"
