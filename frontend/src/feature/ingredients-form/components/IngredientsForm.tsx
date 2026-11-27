@@ -64,7 +64,7 @@ export default function IngredientsForm({ form, disabled, editRows, title = 'И�
           <div className="ingf__head" aria-hidden="true">
             <span>Название ингредиента *</span>
             <span>Единица измерения *</span>
-            <span>Количество *</span>
+            <span>Кол-во *</span>
             <span />
           </div>
 
@@ -89,10 +89,7 @@ export default function IngredientsForm({ form, disabled, editRows, title = 'И�
                     if (editRows) changeDraft(row.key, { [field]: value })
                     else updateRow(row.key, { [field]: value }, field)
                   }}
-                  onRemove={() => {
-                    if (editRows) removeRow(row.key)
-                    else setRemoveKey(row.key)
-                  }}
+                  onRemove={() => setRemoveKey(row.key)}
                 />
               )
             })}
@@ -126,7 +123,7 @@ export default function IngredientsForm({ form, disabled, editRows, title = 'И�
       />
     </fieldset>
     {deletedRow && <div key={deletedRow} role="status" className="success-notice ingredient-notice"
-      onAnimationEnd={() => setDeletedRow(null)}>Ингредиент удален</div>}
+      onAnimationEnd={() => setDeletedRow(null)}>Ингредиент удалён</div>}
     </div>
   )
 }

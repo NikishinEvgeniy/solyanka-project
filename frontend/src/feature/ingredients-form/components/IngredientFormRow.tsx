@@ -52,7 +52,7 @@ export default function IngredientFormRow({
           disabled={locked}
           id={`${id}-unit`}
           className="ingf__field"
-          placeholder="Например, г или пучок"
+          placeholder="г, мл, шт."
           maxLength={50}
           required
           value={row.unit}
@@ -64,7 +64,7 @@ export default function IngredientFormRow({
       </div>
 
       <div className="ingf__cell">
-        <label className="ingf__label" htmlFor={`${id}-amount`}>Количество *</label>
+        <label className="ingf__label" htmlFor={`${id}-amount`}>Кол-во *</label>
         <input
           id={`${id}-amount`}
           disabled={locked}
