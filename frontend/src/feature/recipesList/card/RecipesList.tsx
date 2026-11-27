@@ -4,16 +4,12 @@ import { RecipeView } from './RecipeView'
 
 type RecipesListProps = {
   recipes: Recipe[]
-  favorites: Set<number> // Изменено на number
-  onToggleFavorite: (id: number) => void // Изменено на number
   isLoading?: boolean
   skeletonCount?: number
 }
 
 export function RecipesList({
   recipes,
-  favorites,
-  onToggleFavorite,
   isLoading = false,
   skeletonCount = 6,
 }: RecipesListProps) {
@@ -28,12 +24,7 @@ export function RecipesList({
             />
           ))
         : recipes.map((recipe) => (
-            <RecipeView
-              key={recipe.id}
-              recipe={recipe}
-              isFavorite={favorites.has(recipe.id)}
-              onToggleFavorite={onToggleFavorite}
-            />
+            <RecipeView key={recipe.id} recipe={recipe} />
           ))}
     </section>
   )
