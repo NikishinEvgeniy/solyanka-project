@@ -5,8 +5,6 @@ import moex.com.tp_ivt_team4_2026.ingredient.feature.additional.model.Ingredient
 import moex.com.tp_ivt_team4_2026.ingredient.model.Ingredient;
 import moex.com.tp_ivt_team4_2026.library.mapstruct.MapperConfiguration;
 import moex.com.tp_ivt_team4_2026.model.AddIngredientResponseV1;
-import moex.com.tp_ivt_team4_2026.product.model.Product;
-import moex.com.tp_ivt_team4_2026.recipe.model.Recipe;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
@@ -20,10 +18,9 @@ public interface IngredientAdditionalMapper {
     IngredientAdditionalResponseDto map(String message);
 
     @Mapping(target = "id", ignore = true)
-    @Mapping(target = "recipeId", source = "recipeId")
-    @Mapping(target = "productId", source = "productId")
+    @Mapping(target = "recipe.id", source = "recipeId")
+    @Mapping(target = "product.id", source = "productId")
     Ingredient map(IngredientAdditionalRequestDto dto);
 
-    @Mapping(target = "message", source = "message")
     AddIngredientResponseV1 map(IngredientAdditionalResponseDto dto);
 }

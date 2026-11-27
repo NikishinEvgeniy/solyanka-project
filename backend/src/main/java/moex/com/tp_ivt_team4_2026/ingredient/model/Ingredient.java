@@ -1,23 +1,23 @@
 package moex.com.tp_ivt_team4_2026.ingredient.model;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Table;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.Id;
 import jakarta.persistence.Column;
-import jakarta.persistence.UniqueConstraint;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.FetchType;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 import moex.com.tp_ivt_team4_2026.product.model.Product;
 import moex.com.tp_ivt_team4_2026.recipe.model.Recipe;
+
 import java.math.BigDecimal;
-import lombok.Getter;
-import lombok.Setter;
 
 @Getter
 @Setter
@@ -34,11 +34,13 @@ public class Ingredient {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @OneToOne
     @JoinColumn(name = "recipe_id", nullable = false)
-    private Long recipeId;
+    private Recipe recipe;
 
+    @OneToOne
     @JoinColumn(name = "product_id", nullable = false)
-    private Long productId;
+    private Product product;
 
     @Column(nullable = false, precision = 10, scale = 5)
     private BigDecimal amount;
