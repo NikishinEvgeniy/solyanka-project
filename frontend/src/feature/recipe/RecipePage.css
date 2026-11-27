@@ -84,7 +84,7 @@
 /* --- ВЕРХНИЙ БЛОК (КАРТИНКА + ИНФО) --- */
 .recipe-main-info {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr);
   gap: 24px;
   padding: 32px;
 }
@@ -94,7 +94,7 @@
   width: 100%;
   overflow: hidden;
   border-radius: 12px;
-  aspect-ratio: 4 / 3; /* Пропорции картинки */
+  aspect-ratio: 8 / 5;
 }
 
 .ingredients-section {
@@ -147,8 +147,7 @@
   justify-content: space-between;
   gap: 12px;
   font-size: 16px;
-  border-bottom: 1px dashed #EAEAEA;
-  padding-bottom: 8px;
+  align-items: baseline;
 }
 
 .ingredients-list li span:last-child {

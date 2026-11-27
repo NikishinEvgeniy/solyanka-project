@@ -1,4 +1,4 @@
-// import { IngredientsList } from './IngredientsList';
+import { IngredientsList } from './IngredientsList';
 import type { RecipeData } from '../model/Recipe';
 import RecipeImage from './RecipeImage';
 
@@ -13,7 +13,7 @@ const RecipeCard = ({ recipe }: Props) => (
             <div className="recipe-header-title">
                 <h1 className="recipe-title">{recipe.title}</h1>
             </div>
-            {/*<IngredientsList items={recipe.ingredients} />*/}
+            {!!recipe.ingredients?.length && <IngredientsList items={recipe.ingredients} />}
         </div>
     </div>
 );

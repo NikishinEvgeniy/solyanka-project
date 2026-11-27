@@ -1,18 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useKeycloak } from '@react-keycloak/web';
-import type { RecipeData } from '../model/Recipe';
-import { recipeApiBase } from '../../../library/api/recipeApiBase';
-
-type ErrorResponseV1 = { message: string };
-
-const extractErrorMessage = async (response: Response): Promise<string> => {
-    try {
-        const body: Partial<ErrorResponseV1> = await response.json();
-        return body.message ?? `HTTP ${response.status}`;
-    } catch {
-        return `HTTP ${response.status}`;
-    }
-};
+import { getRecipe } from '../api/getRecipe';
 
 export const useRecipe = (id?: string) => {
     const { keycloak } = useKeycloak();
@@ -25,15 +13,8 @@ export const useRecipe = (id?: string) => {
 
             const token = keycloak.token;
             if (!token) throw new Error('No token');
-            const response = await fetch(`${recipeApiBase}/api/v1/recipes/${id}`, {
-                signal,
-                headers: { Authorization: `Bearer ${token}` },
-            });
-            if (response.status === 404) return null;
-            if (!response.ok) {
-                throw new Error(await extractErrorMessage(response));
-            }
-            return response.json() as Promise<RecipeData>;
+            if (!id) throw new Error('No recipe ID');
+            return getRecipe(id, token, signal);
         },
     });
 };
