@@ -1,3 +1,4 @@
+import DeleteDialog from '../../../library/feedback/DeleteDialog'
 import { useId, useState } from 'react'
 import '@fontsource/brygada-1918/cyrillic-700.css'
 import ProductsListModal from '../../productsList/ProductsListModal'
@@ -21,6 +22,8 @@ type Props = {
 export default function IngredientsForm({ form, disabled, title = 'Ингредиенты', className, emptyError }: Props) {
   const { rows, errors, updateRow, removeRow, addRow } = form
   const [pickerRowKey, setPickerRowKey] = useState<string | null>(null)
+  const [deletedRow, setDeletedRow] = useState<string | null>(null)
+  const [removeKey, setRemoveKey] = useState<string | null>(null)
   const titleId = useId()
   const pickerRow = rows.find((row) => row.key === pickerRowKey) ?? null
 
@@ -30,7 +33,8 @@ export default function IngredientsForm({ form, disabled, title = 'Ингред�
   }
 
   return (
-    <fieldset className={`ingf${className ? ` ${className}` : ''}`} disabled={disabled} aria-labelledby={titleId}>
+    <div className={className}>
+    <fieldset className="ingf" disabled={disabled} aria-labelledby={titleId}>
       <h2 className="ingf__title" id={titleId}>{title}</h2>
 
       {rows.length > 0 ? (
@@ -51,7 +55,7 @@ export default function IngredientsForm({ form, disabled, title = 'Ингред�
                 number={index + 1}
                 onChooseProduct={() => setPickerRowKey(row.key)}
                 onFieldChange={(field, value) => updateRow(row.key, { [field]: value }, field)}
-                onRemove={() => removeRow(row.key)}
+                onRemove={() => setRemoveKey(row.key)}
               />
             ))}
           </ul>
@@ -67,6 +71,15 @@ export default function IngredientsForm({ form, disabled, title = 'Ингред�
         <span className="ingf__hint">* Обязательные поля</span>
       </div>
 
+      {removeKey !== null && <DeleteDialog
+        title="Подтвердите удаление ингредиента"
+        onCancel={() => setRemoveKey(null)}
+        onConfirm={() => {
+          removeRow(removeKey)
+          setRemoveKey(null)
+          setDeletedRow(removeKey)
+        }}
+      />}
       <ProductsListModal
         isOpen={pickerRow !== null}
         selectedId={pickerRow?.product?.id}
@@ -74,5 +87,8 @@ export default function IngredientsForm({ form, disabled, title = 'Ингред�
         onSelect={selectProduct}
       />
     </fieldset>
+    {deletedRow && <div key={deletedRow} role="status" className="success-notice ingredient-notice"
+      onAnimationEnd={() => setDeletedRow(null)}>Ингредиент удален</div>}
+    </div>
   )
 }

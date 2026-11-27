@@ -1,3 +1,4 @@
+import '../feedback/feedback.css'
 import Keycloak, { type KeycloakInitOptions } from 'keycloak-js'
 
 const keycloak = new Keycloak({
@@ -17,11 +18,7 @@ keycloak.init = async (options) => {
     const notice = document.createElement('div')
     notice.setAttribute('role', 'status')
     notice.textContent = 'Аккаунт успешно зарегистрирован'
-    Object.assign(notice.style, {
-      position: 'fixed', top: '100px', right: '16px', zIndex: '1000',
-      padding: '16px 24px', background: '#fff', color: '#493629',
-      border: '2px solid #9ab66e', borderRadius: '16px', maxWidth: '90vw',
-    })
+    notice.className = 'success-notice registration-notice'
     document.body.append(notice)
     window.setTimeout(() => notice.remove(), 4000)
   }
