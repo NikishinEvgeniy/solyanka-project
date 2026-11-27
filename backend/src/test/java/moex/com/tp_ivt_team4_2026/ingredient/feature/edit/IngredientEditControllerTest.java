@@ -27,6 +27,7 @@ public class IngredientEditControllerTest extends AbstractIntegrationTest {
     @Test
     @SneakyThrows
     void shouldReturnEditedIngredientWhenIncomingRequestIsIngredientEdit(){
+        // Arrange
         UUID author_id = UUID.randomUUID();
         SecurityMockMvcRequestPostProcessors.JwtRequestPostProcessor jwtConfiguration = jwt()
                 .jwt(builder -> builder.subject(author_id.toString()));
@@ -42,6 +43,7 @@ public class IngredientEditControllerTest extends AbstractIntegrationTest {
             }
             """, productId, amount, unit);
 
+        // Act & Assert
         mockMvc.perform(put("/api/v1/recipes/7/ingredients/1")
                         .with(jwtConfiguration)
                         .contentType(MediaType.APPLICATION_JSON)
