@@ -6,7 +6,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
-import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.web.servlet.MockMvc;
@@ -15,10 +14,10 @@ import java.math.BigDecimal;
 import java.util.UUID;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @Sql("/mock-recipes.sql")
 @DisplayName("Проверка работоспособности домена [Ingredient] ")
@@ -26,6 +25,7 @@ public class IngredientAdditionalControllerTest extends AbstractIntegrationTest 
     @Autowired
     private MockMvc mockMvc;
     private static final String SUCCESS_ADDITIONAL_MESSAGE = "Ингредиент успешно добавлен";
+
     @Test
     @SneakyThrows
     @DisplayName("Функционал POST [/api/v1/recipes/{id}/ingredient}] успешно добавляет рецепт")
