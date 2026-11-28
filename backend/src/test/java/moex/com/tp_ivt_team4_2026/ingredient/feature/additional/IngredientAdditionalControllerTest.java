@@ -1,4 +1,4 @@
-package moex.com.tp_ivt_team4_2026.ingredient.additional;
+package moex.com.tp_ivt_team4_2026.ingredient.feature.additional;
 
 import lombok.SneakyThrows;
 import moex.com.tp_ivt_team4_2026.library.AbstractIntegrationTest;
@@ -14,10 +14,9 @@ import java.math.BigDecimal;
 import java.util.UUID;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 @Sql("/mock-recipes.sql")
 @DisplayName("Проверка работоспособности домена [Ingredient] ")
@@ -25,7 +24,6 @@ public class IngredientAdditionalControllerTest extends AbstractIntegrationTest 
     @Autowired
     private MockMvc mockMvc;
     private static final String SUCCESS_ADDITIONAL_MESSAGE = "Ингредиент успешно добавлен";
-
     @Test
     @SneakyThrows
     @DisplayName("Функционал POST [/api/v1/recipes/{id}/ingredient}] успешно добавляет рецепт")
