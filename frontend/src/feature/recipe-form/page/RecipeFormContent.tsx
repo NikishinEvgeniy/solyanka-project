@@ -9,8 +9,7 @@ import RecipeFormInformation from '../card/RecipeFormInformation'
 import RecipeFormMetadata from '../card/RecipeFormMetadata'
 import { fetchRecipes } from '../../recipesList/hooks/useRecipes'
 import { addIngredient } from '../../ingredients-form/api/addIngredient'
-import { deleteIngredient } from '../../ingredients-form/api/deleteIngredient'
-import { parseAmount, type IngredientRow } from '../../ingredients-form/model/ingredientsValidation'
+import { useIngredientActions } from '../../ingredients-form/hooks/useIngredientActions'
 import type { RecipeData } from '../../recipe/model/Recipe'
 
 import { IngredientsForm, useIngredientsForm } from '../../ingredients-form'
@@ -33,9 +32,10 @@ export default function RecipeFormContent({ recipe, onSave }: RecipeFormContentP
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
   const [missingIngredient, setMissingIngredient] = useState(false)
-  const submitting = useRef(false)
+  const submittingRef = useRef(false)
   const [removedPhoto, setRemovedPhoto] = useState(false)
   const ingredientsForm = useIngredientsForm()
+  const { addIngredientRow, deleteIngredientRow } = useIngredientActions(recipe?.id, { submittingRef, setBusy, setNotice })
 
   const savedRows = recipe && (recipe.ingredients ?? []).map(item => ({
     key: `saved-${item.id}`,
@@ -45,39 +45,9 @@ export default function RecipeFormContent({ recipe, onSave }: RecipeFormContentP
     unit: item.unit,
   }))
 
-  async function persistIngredient(action: (token: string, recipeId: number) => Promise<void>) {
-    if (!recipe || submitting.current) return false
-    submitting.current = true
-    setBusy(true)
-    setNotice('')
-    try {
-      await keycloak.updateToken(30)
-      if (!keycloak.token) throw new Error('Сессия истекла. Войдите снова')
-      await action(keycloak.token, recipe.id)
-      // POST returns only a message. Reload the list to obtain the assigned ingredient ID.
-      await queryClient.invalidateQueries({ queryKey: ['recipe', String(recipe.id)] })
-      return true
-    } catch (error) {
-      setNotice(error instanceof Error ? error.message : 'Не удалось выполнить запрос')
-      return false
-    } finally {
-      submitting.current = false
-      setBusy(false)
-    }
-  }
-
-  function addIngredientRow(row: IngredientRow) {
-    return persistIngredient(async (token, recipeId) => {
-      const amount = parseAmount(row.amount)
-      if (!row.product || amount === null) throw new Error('Проверьте данные ингредиента')
-      if (row.product.id === undefined) throw new Error('Выберите продукт из списка')
-      await addIngredient(token, recipeId, { product_id: row.product.id, amount, unit: row.unit.trim() })
-    })
-  }
-
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (submitting.current || !keycloak.authenticated) return
+    if (submittingRef.current || !keycloak.authenticated) return
     setNotice('')
     const validation = validateRecipe(title, description, image)
     setErrors(validation)
@@ -85,7 +55,7 @@ export default function RecipeFormContent({ recipe, onSave }: RecipeFormContentP
     const needsIngredient = !recipe && !savedRecipe && ingredientsForm.rows.length === 0
     setMissingIngredient(needsIngredient)
     if (Object.keys(validation).length > 0 || !ingredientsValid || needsIngredient) return
-    submitting.current = true
+    submittingRef.current = true
     setBusy(true)
     try {
       await keycloak.updateToken(30)
@@ -124,7 +94,7 @@ export default function RecipeFormContent({ recipe, onSave }: RecipeFormContentP
         setNotice(error instanceof Error ? error.message : 'Ошибка сохранения. Попробуйте ещё раз.')
       }
     } finally {
-      submitting.current = false
+      submittingRef.current = false
       setBusy(false)
     }
   }
@@ -168,7 +138,7 @@ export default function RecipeFormContent({ recipe, onSave }: RecipeFormContentP
             form={ingredientsForm}
             savedRows={savedRows}
             onAddRow={addIngredientRow}
-            onDeleteRow={id => persistIngredient((token, recipeId) => deleteIngredient(token, recipeId, id))}
+            onDeleteRow={deleteIngredientRow}
             disabled={busy}
             emptyError={missingIngredient ? 'Добавьте хотя бы один ингредиент' : undefined}
             className="recipe-editor-ingredients"
