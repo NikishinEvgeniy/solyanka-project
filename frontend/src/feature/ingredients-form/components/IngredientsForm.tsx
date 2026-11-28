@@ -14,7 +14,9 @@ type Props = {
   form: IngredientsFormState
   /** Блокирует все поля (например, пока идёт сохранение). */
   disabled?: boolean
-  editRows?: boolean
+  savedRows?: IngredientRow[]
+  onAddRow?: (row: IngredientRow) => Promise<boolean>
+  onDeleteRow?: (id: number) => Promise<boolean>
   emptyError?: string
   /** Заголовок панели. */
   title?: string
@@ -24,8 +26,11 @@ type Props = {
 
 type Draft = { row: IngredientRow; isNew?: boolean; errors?: IngredientRowErrors }
 
-export default function IngredientsForm({ form, disabled, editRows, title = 'Ингредиенты', className, emptyError }: Props) {
-  const { rows, errors, updateRow, removeRow, addRow } = form
+export default function IngredientsForm({ form, disabled, savedRows, onAddRow, onDeleteRow, title = 'Ингредиенты', className, emptyError }: Props) {
+  const editRows = savedRows !== undefined
+  const { errors, updateRow, removeRow, addRow } = form
+  const [localEdits, setLocalEdits] = useState<Record<string, IngredientRow>>({})
+  const rows = savedRows?.map(row => localEdits[row.key] ?? row) ?? form.rows
   const [pickerRowKey, setPickerRowKey] = useState<string | null>(null)
   const [deletedRow, setDeletedRow] = useState<string | null>(null)
   const [removeKey, setRemoveKey] = useState<string | null>(null)
@@ -51,14 +56,17 @@ export default function IngredientsForm({ form, disabled, editRows, title = 'И�
     })
   }
 
-  function saveDraft({ row, isNew }: Draft) {
+  async function saveDraft({ row, isNew }: Draft) {
     const rowErrors = validateIngredients([...rows.filter(item => item.key !== row.key), row])[row.key]
     if (rowErrors) {
       setDrafts(current => ({ ...current, [row.key]: { row, isNew, errors: rowErrors } }))
       return
     }
-    if (isNew) addRow(row)
-    else updateRow(row.key, row)
+    if (isNew) {
+      if (!await onAddRow?.(row)) return
+    } else {
+      setLocalEdits(current => ({ ...current, [row.key]: row }))
+    }
     finishEdit(row.key)
   }
 
@@ -130,9 +138,13 @@ export default function IngredientsForm({ form, disabled, editRows, title = 'И�
       {removeKey !== null && <DeleteDialog
         title="Подтвердите удаление ингредиента"
         onCancel={() => setRemoveKey(null)}
-        onConfirm={() => {
-          removeRow(removeKey)
+        onConfirm={async () => {
+          const row = rows.find(item => item.key === removeKey)
           setRemoveKey(null)
+          if (!row) return
+          if (row.ingredientId !== undefined) {
+            if (!await onDeleteRow?.(row.ingredientId)) return
+          } else removeRow(removeKey)
           setDeletedRow(removeKey)
         }}
       />}

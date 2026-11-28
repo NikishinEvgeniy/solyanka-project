@@ -1,10 +1,9 @@
-import type { Product } from '../../productsList/model/Product'
-
 export type IngredientPayload = { product_id: number; amount: number; unit: string }
 
 export type IngredientRow = {
   key: string
-  product: Product | null
+  ingredientId?: number
+  product: { id?: number; title: string } | null
   unit: string
   amount: string
 }
@@ -28,17 +27,17 @@ export function parseAmount(raw: string): number | null {
 
 export function validateIngredients(rows: IngredientRow[]): IngredientsErrors {
   const errors: IngredientsErrors = {}
-  const seen = new Map<number, string>()
+  const seen = new Set<string>()
 
   for (const row of rows) {
     const rowErrors: IngredientRowErrors = {}
 
     if (!row.product) {
       rowErrors.product = 'Выберите продукт из списка'
-    } else if (seen.has(row.product.id)) {
+    } else if (seen.has(row.product.title)) {
       rowErrors.product = 'Этот продукт уже добавлен в рецепт'
     } else {
-      seen.set(row.product.id, row.key)
+      seen.add(row.product.title)
     }
 
     if (!row.unit.trim()) {
@@ -67,7 +66,7 @@ export function hasIngredientErrors(errors: IngredientsErrors): boolean {
 
 export function toIngredientsPayload(rows: IngredientRow[]): IngredientPayload[] {
   return rows.map((row) => ({
-    product_id: row.product!.id,
+    product_id: row.product!.id!,
     amount: parseAmount(row.amount)!,
     unit: row.unit.trim(),
   }))
