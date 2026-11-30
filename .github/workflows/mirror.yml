@@ -1,9 +1,9 @@
 name: Зеркало с Сфера.Код
 on:
   workflow_dispatch:
-permissions:
-  contents: write
-  workflows: write
+  push:
+    branches:
+      - master
 jobs:
   job-mirror:
     runs-on: ubuntu-22.04
@@ -11,5 +11,5 @@ jobs:
       - run: |
           git clone --mirror https://${{ secrets.SFERA_LOGIN }}:${{ secrets.SFERA_PASSWORD }}@ssau.saas.sferaplatform.ru/app/sourcecode/api/tp_ivt_team4_2026/tp_ivt_team4_2026.git repo.git
           cd repo.git
-          git remote add github https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
+          git remote add github https://x-access-token:${{ secrets.TOKEN }}@github.com/${{ github.repository }}.git
           git push --mirror github
