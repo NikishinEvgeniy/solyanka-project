@@ -3,6 +3,7 @@ spring:
     name: tp_ivt_team4_2026
   config:
     import:
+      - classpath:library/s3-configuration.yml
       - classpath:library/security-configuration.yml
       - classpath:library/migration-configuration.yml
       - classpath:library/datasource-configuration.yml

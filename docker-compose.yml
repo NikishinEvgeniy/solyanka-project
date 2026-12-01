@@ -47,6 +47,8 @@ services:
     environment:
       SPRING_DATASOURCE_USERNAME: admin
       SPRING_DATASOURCE_PASSWORD: admin
+      SPRING_CLOUD_AWS_CREDENTIALS_ACCESS_KEY: minioadmin
+      SPRING_CLOUD_AWS_CREDENTIALS_SECRET_KEY: minioadmin
     depends_on:
       postgres:
         condition: service_healthy

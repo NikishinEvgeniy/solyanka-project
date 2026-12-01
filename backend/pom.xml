@@ -19,6 +19,7 @@
         <openapitools.version>7.10.0</openapitools.version>
         <springdoc.version>3.0.3</springdoc.version>
         <mapstruct.version>1.6.3</mapstruct.version>
+        <spring-cloud-aws-starter-s3.version>4.2.2</spring-cloud-aws-starter-s3.version>
     </properties>
     <dependencies>
         <dependency>
@@ -63,6 +64,11 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.awspring.cloud</groupId>
+            <artifactId>spring-cloud-aws-starter-s3</artifactId>
+            <version>${spring-cloud-aws-starter-s3.version}</version>
         </dependency>
         <dependency>
             <groupId>org.postgresql</groupId>
