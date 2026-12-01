@@ -21,7 +21,7 @@ public class RecipeAdditionalController implements RecipeAddApi {
 
     @Override
     public ResponseEntity<AddRecipeResponseV1> addRecipe(String title, String description, MultipartFile image) {
-        RecipeAdditionalRequestDto recipeAdditionalRequestDto = recipeAdditionalMapper.map(title, description);
+        RecipeAdditionalRequestDto recipeAdditionalRequestDto = recipeAdditionalMapper.map(title, description, image);
         RecipeAdditionalResponseDto additionalResponseDto = recipeAdditionalService.handle(recipeAdditionalRequestDto);
         return ResponseEntity
                 .status(HttpStatus.CREATED)
