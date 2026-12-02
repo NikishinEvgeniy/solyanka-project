@@ -83,7 +83,7 @@ export function RecipesListPageContent() {
             <button type="button" onClick={() => void byProducts.refetch()}>Попробовать снова</button>
           </div>
         ) : !loading && totalItems === 0 ? (
-          <div className="catalog-empty" role="status">Ничего не найдено</div>
+          <div className="catalog-empty" role="status">Рецепты не найдены</div>
         ) : (
           <RecipesList recipes={currentRecipes} isLoading={loading} skeletonCount={PAGE_SIZE} />
         )}

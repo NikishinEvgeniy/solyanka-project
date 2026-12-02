@@ -18,7 +18,7 @@ export function filterRecipes(recipes: Recipe[], filters: RecipeFilters) {
   const title = normalize(filters.title)
   const author = normalize(filters.authorSearch)
   return recipes.filter(recipe =>
-    normalize(recipe.title).includes(title) &&
+    normalize(recipe.title).startsWith(title) &&
     (filters.authorId
       ? recipe.authorId === filters.authorId
       : !author || normalize(recipe.authorName || recipe.authorId || '').includes(author)),
