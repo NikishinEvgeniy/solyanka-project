@@ -35,7 +35,7 @@ export default function RecipeFormContent({ recipe, onSave }: RecipeFormContentP
   const submittingRef = useRef(false)
   const [removedPhoto, setRemovedPhoto] = useState(false)
   const ingredientsForm = useIngredientsForm()
-  const { addIngredientRow, deleteIngredientRow } = useIngredientActions(recipe?.id, { submittingRef, setBusy, setNotice })
+  const { saveIngredientRow, deleteIngredientRow } = useIngredientActions(recipe?.id, { submittingRef, setBusy, setNotice })
 
   const savedRows = recipe && (recipe.ingredients ?? []).map(item => ({
     key: `saved-${item.id}`,
@@ -52,7 +52,7 @@ export default function RecipeFormContent({ recipe, onSave }: RecipeFormContentP
     const validation = validateRecipe(title, description, image)
     setErrors(validation)
     const ingredientsValid = Boolean(recipe) || ingredientsForm.validate()
-    const needsIngredient = !recipe && !savedRecipe && ingredientsForm.rows.length === 0
+    const needsIngredient = savedRows ? savedRows.length === 0 : !savedRecipe && ingredientsForm.rows.length === 0
     setMissingIngredient(needsIngredient)
     if (Object.keys(validation).length > 0 || !ingredientsValid || needsIngredient) return
     submittingRef.current = true
@@ -137,8 +137,14 @@ export default function RecipeFormContent({ recipe, onSave }: RecipeFormContentP
           <IngredientsForm
             form={ingredientsForm}
             savedRows={savedRows}
-            onAddRow={addIngredientRow}
-            onDeleteRow={deleteIngredientRow}
+            onSaveRow={saveIngredientRow}
+            onDeleteRow={async id => {
+              if ((savedRows?.length ?? 0) <= 1) {
+                setNotice('В рецепте должен остаться хотя бы один ингредиент')
+                return false
+              }
+              return deleteIngredientRow(id)
+            }}
             disabled={busy}
             emptyError={missingIngredient ? 'Добавьте хотя бы один ингредиент' : undefined}
             className="recipe-editor-ingredients"

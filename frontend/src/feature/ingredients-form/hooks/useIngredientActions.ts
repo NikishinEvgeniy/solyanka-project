@@ -2,6 +2,8 @@ import type { RefObject } from 'react'
 import { useKeycloak } from '@react-keycloak/web'
 import { useQueryClient } from '@tanstack/react-query'
 import { addIngredient } from '../api/addIngredient'
+import { editIngredient } from '../api/editIngredient'
+import { fetchProducts } from '../../productsList/hooks/useProducts'
 import { deleteIngredient } from '../api/deleteIngredient'
 import { parseAmount, type IngredientRow } from '../model/ingredientsValidation'
 
@@ -36,12 +38,23 @@ export function useIngredientActions(recipeId: number | undefined, { submittingR
     }
   }
 
-  function addIngredientRow(row: IngredientRow) {
+  function saveIngredientRow(row: IngredientRow) {
     return persistIngredient(async (token, recipeId) => {
       const amount = parseAmount(row.amount)
       if (!row.product || amount === null) throw new Error('Проверьте данные ингредиента')
-      if (row.product.id === undefined) throw new Error('Выберите продукт из списка')
-      await addIngredient(token, recipeId, { product_id: row.product.id, amount, unit: row.unit.trim() })
+      let productId = row.product.id
+      if (productId === undefined && row.ingredientId !== undefined) {
+        const products = await queryClient.fetchQuery({
+          queryKey: ['products'],
+          queryFn: ({ signal }) => fetchProducts(token, signal),
+        })
+        const matches = products.filter(product => product.title === row.product?.title)
+        if (matches.length === 1) productId = matches[0].id
+      }
+      if (productId === undefined) throw new Error('Выберите продукт из списка')
+      const payload = { product_id: productId, amount, unit: row.unit.trim() }
+      if (row.ingredientId === undefined) await addIngredient(token, recipeId, payload)
+      else await editIngredient(token, recipeId, row.ingredientId, payload)
     })
   }
 
@@ -49,5 +62,5 @@ export function useIngredientActions(recipeId: number | undefined, { submittingR
     return persistIngredient((token, recipeId) => deleteIngredient(token, recipeId, id))
   }
 
-  return { addIngredientRow, deleteIngredientRow }
+  return { saveIngredientRow, deleteIngredientRow }
 }

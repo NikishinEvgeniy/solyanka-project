@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { useRecipes } from '../hooks/useRecipes'
 import { RecipesList } from '../card/RecipesList'
 import RecipesNotFound from '../../recipe/RecipesNotFound'
-import tomatoImage from '../../../assets/images/error-leaves.svg'
+import ServerLoadError from '../../../library/feedback/ServerLoadError'
 import '../RecipesListPage.css'
 
 const PAGE_SIZE = 6
@@ -41,14 +41,7 @@ export function RecipesListPageContent() {
   if (isError) {
     return (
       <main className="catalog-error" aria-label="Каталог рецептов">
-        <section className="catalog-error-band" role="alert">
-          <img src={tomatoImage} alt="" />
-          <div>
-            <h1>Что-то пошло не так</h1>
-            <p>Попробуйте пока что приготовить<br />хотя-бы бутерброд</p>
-            <button type="button" onClick={() => void refetch()}>Попробовать снова</button>
-          </div>
-        </section>
+        <ServerLoadError onRetry={() => void refetch()} />
       </main>
     )
   }
