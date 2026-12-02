@@ -1,17 +1,12 @@
 // RecipesListPage.tsx
 import { RecipesListPageContent } from './page/RecipesListPageContent';
-import Header from '../header/Header';
-import Footer from '../footer/Footer';
+import CatalogLayout from './CatalogLayout';
 
 export const RecipesListPage = () => {
   return (
-    <div className="recipes-page">
-      <div className="catalog-viewport">
-        <Header />
-        <RecipesListPageContent />
-      </div>
-      <Footer />
-    </div>
+    <CatalogLayout>
+      <RecipesListPageContent />
+    </CatalogLayout>
   );
 };
 export default RecipesListPage;
