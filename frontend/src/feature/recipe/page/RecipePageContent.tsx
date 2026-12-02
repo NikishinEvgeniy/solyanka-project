@@ -3,19 +3,26 @@ import RecipeCard from '../card/RecipeCard.tsx';
 import RecipeDescription from '../card/RecipeDescription.tsx';
 import { useRecipe } from '../hooks/useRecipe';
 import RecipesNotFound from '../RecipesNotFound';
+import tomatoImage from '../../../assets/images/error-leaves.svg';
 
 type Props = { id?: string };
 
 const RecipePageContent = ({ id }: Props) => {
-    const { data: recipe, isPending, isError, error } = useRecipe(id);
+    const { data: recipe, isPending, isError, refetch } = useRecipe(id);
 
     if (isPending) return <main className="recipe-main">Загрузка...</main>;
 
     if (isError) {
-        const message = error instanceof Error ? error.message : 'Неизвестная ошибка';
         return (
-            <main className="recipe-main">
-                <div className="recipe-menu__error" role="alert">{message}</div>
+            <main className="recipe-load-error">
+                <section className="recipe-load-error-band" role="alert">
+                    <img src={tomatoImage} alt="" />
+                    <div>
+                        <h1>Что-то пошло не так</h1>
+                        <p>Попробуйте пока что приготовить<br />хотя бы бутерброд</p>
+                        <button type="button" onClick={() => void refetch()}>Попробовать снова</button>
+                    </div>
+                </section>
             </main>
         );
     }
