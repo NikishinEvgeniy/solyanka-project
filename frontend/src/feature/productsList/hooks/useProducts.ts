@@ -21,6 +21,25 @@ const extractErrorMessage = async (response: Response): Promise<string> => {
   }
 };
 
+export async function fetchProducts(token: string, signal: AbortSignal) {
+  const response = await fetch(`${recipeApiBase}/api/v1/products`, {
+    signal,
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  if (!response.ok) {
+    throw new Error(await extractErrorMessage(response));
+  }
+
+  const data = (await response.json()) as ProductsResponse;
+
+  return data.products.map((item) => ({
+    id: item.id,
+    title: item.title,
+    imageUrl: item.image_url,
+  }));
+}
+
 export const useProducts = () => {
   const { keycloak } = useKeycloak();
 
@@ -32,22 +51,7 @@ export const useProducts = () => {
       const token = keycloak.token;
       if (!token) throw new Error('No token');
 
-      const response = await fetch(`${recipeApiBase}/api/v1/products`, {
-        signal,
-        headers: { Authorization: `Bearer ${token}` },
-      });
-
-      if (!response.ok) {
-        throw new Error(await extractErrorMessage(response));
-      }
-
-      const data = (await response.json()) as ProductsResponse;
-
-      return data.products.map((item) => ({
-        id: item.id,
-        title: item.title,
-        imageUrl: item.image_url,
-      }));
+      return fetchProducts(token, signal);
     },
   });
 };
