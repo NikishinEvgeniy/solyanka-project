@@ -57,6 +57,15 @@
         "attributes": {}
       },
       {
+        "id": "5f96cf5b-bad1-44be-a11e-29b4310d3fa9",
+        "name": "moderator",
+        "description": "Роль модератора, обеспечивающая дополнительные возможности при работе с рецептами",
+        "composite": false,
+        "clientRole": false,
+        "containerId": "72707a4e-ecc4-4468-961e-50a9e4a63697",
+        "attributes": {}
+      },
+      {
         "id": "d8129359-e4ee-4737-870f-e2d06ba0f18a",
         "name": "uma_authorization",
         "description": "${role_uma_authorization}",
@@ -1597,14 +1606,14 @@
         "subComponents": {},
         "config": {
           "allowed-protocol-mapper-types": [
-            "oidc-usermodel-property-mapper",
-            "oidc-address-mapper",
+            "oidc-full-name-mapper",
+            "saml-user-property-mapper",
             "oidc-sha256-pairwise-sub-mapper",
-            "oidc-usermodel-attribute-mapper",
+            "oidc-address-mapper",
             "saml-user-attribute-mapper",
             "saml-role-list-mapper",
-            "oidc-full-name-mapper",
-            "saml-user-property-mapper"
+            "oidc-usermodel-attribute-mapper",
+            "oidc-usermodel-property-mapper"
           ]
         }
       },
@@ -1648,14 +1657,14 @@
         "subComponents": {},
         "config": {
           "allowed-protocol-mapper-types": [
-            "saml-user-attribute-mapper",
             "oidc-full-name-mapper",
             "saml-role-list-mapper",
-            "oidc-address-mapper",
-            "oidc-usermodel-attribute-mapper",
-            "saml-user-property-mapper",
             "oidc-usermodel-property-mapper",
-            "oidc-sha256-pairwise-sub-mapper"
+            "oidc-sha256-pairwise-sub-mapper",
+            "saml-user-property-mapper",
+            "oidc-usermodel-attribute-mapper",
+            "oidc-address-mapper",
+            "saml-user-attribute-mapper"
           ]
         }
       },
