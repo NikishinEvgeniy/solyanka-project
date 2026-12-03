@@ -126,7 +126,7 @@ export default function IngredientsForm({ form, disabled, savedRows, onSaveRow, 
       )}
 
       <div className="ingf__footer">
-        <button type="button" className="ingf__add" onClick={addIngredient}>Добавить ингредиент</button>
+        <button id="recipe-ingredient-add" type="button" className="ingf__add" onClick={addIngredient}>Добавить ингредиент</button>
         <span className="ingf__hint">* Обязательные поля</span>
       </div>
 

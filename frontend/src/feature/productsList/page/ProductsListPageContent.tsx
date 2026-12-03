@@ -30,7 +30,7 @@ export function ProductsListPageContent({ onSelect, onClose, selectedId: initial
       {/* Шапка с заголовком и крестиком */}
       <div className="modal-header">
         <h2 className="modal-title">Выберите продукт</h2>
-        <button type="button" onClick={onClose} className="close-modal-btn" aria-label="Закрыть">
+        <button id="product-picker-close" type="button" onClick={onClose} className="close-modal-btn" aria-label="Закрыть">
           ✕
         </button>
       </div>

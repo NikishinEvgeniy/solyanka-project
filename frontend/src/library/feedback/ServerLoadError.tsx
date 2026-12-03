@@ -8,7 +8,7 @@ export default function ServerLoadError({ onRetry }: { onRetry: () => void }) {
       <div>
         <h1>Что-то пошло не так</h1>
         <p>Попробуйте пока что приготовить<br />хотя-бы бутерброд</p>
-        <button type="button" onClick={onRetry}>Попробовать снова</button>
+        <button id="server-load-retry" type="button" onClick={onRetry}>Попробовать снова</button>
       </div>
     </section>
   )
