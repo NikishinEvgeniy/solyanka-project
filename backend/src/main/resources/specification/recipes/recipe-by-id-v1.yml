@@ -33,7 +33,7 @@ components:
   schemas:
     RecipeByIdResponseV1:
       type: object
-      required: [id, title, description]
+      required: [id, title, description, author_id]
       properties:
         id:
           type: integer
@@ -51,6 +51,9 @@ components:
         description:
           type: string
           description: Описание рецепта
+        author_id:
+          type: string
+          format: uuid
         ingredients:
           type: array
           description: Список ингредиентов рецепта
