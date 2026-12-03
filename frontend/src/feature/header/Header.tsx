@@ -38,7 +38,7 @@ function Header() {
 
             <nav className="user-nav" aria-label="Навигация пользователя">
                 <Link to="/profile">Профиль</Link>
-                <button className="nav-button" type="button" disabled={loggingOut} onClick={() => void logout()}>
+                <button id="header-logout" className="nav-button" type="button" disabled={loggingOut} onClick={() => void logout()}>
                     {loggingOut ? 'Выход…' : 'Выйти'}
                 </button>
                 {logoutError && <span role="alert">{logoutError}</span>}

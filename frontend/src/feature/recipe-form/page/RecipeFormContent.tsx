@@ -152,8 +152,8 @@ export default function RecipeFormContent({ recipe, onSave }: RecipeFormContentP
         </div>
 
         <div className="recipe-editor-actions">
-          <button type="submit" disabled={busy}>{busy ? 'Сохранение…' : savedRecipe ? 'Сохранить оставшиеся ингредиенты' : 'Сохранить'}</button>
-          {!busy && <Link to={savedRecipe ? `/recipes/${savedRecipe.id}` : recipe ? `/recipes/${recipe.id}` : '/recipes'}>
+          <button id="recipe-save" type="submit" disabled={busy}>{busy ? 'Сохранение…' : savedRecipe ? 'Сохранить оставшиеся ингредиенты' : 'Сохранить'}</button>
+          {!busy && <Link id={savedRecipe ? "recipe-open" : "recipe-cancel"} to={savedRecipe ? `/recipes/${savedRecipe.id}` : recipe ? `/recipes/${recipe.id}` : '/recipes'}>
             {savedRecipe ? 'Открыть рецепт' : 'Отмена'}
           </Link>}
         </div>

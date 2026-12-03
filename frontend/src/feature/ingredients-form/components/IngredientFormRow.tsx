@@ -1,4 +1,3 @@
-import { useId } from 'react'
 import checkIcon from '../assets/check.svg'
 import editIcon from '../assets/edit.svg'
 import type { IngredientRow, IngredientRowErrors } from '../model/ingredientsValidation'
@@ -19,7 +18,7 @@ type Props = {
 export default function IngredientFormRow({
   row, errors, number, locked, onEdit, onSave, onCancel, onChooseProduct, onFieldChange, onRemove,
 }: Props) {
-  const id = useId()
+  const id = row.ingredientId === undefined ? `recipe-draft-${row.key}` : `recipe-ingredient-${row.ingredientId}`
 
   return (
     <li className="ingf__row" onKeyDown={(event) => {
@@ -82,22 +81,22 @@ export default function IngredientFormRow({
 
       {onSave ? (
         <>
-          <button type="button" className="ingf__row-action ingf__save" aria-label={`Сохранить ингредиент ${number}`} onClick={onSave}>
+          <button type="button" className="ingf__row-action ingf__save" id={`${id}-save`} aria-label={`Сохранить ингредиент ${number}`} onClick={onSave}>
             <img src={checkIcon} alt="" width={18} height={13} />
           </button>
-          <button type="button" className="ingf__row-action" aria-label={`Отменить редактирование ингредиента ${number}`} onClick={onCancel}>
+          <button type="button" className="ingf__row-action" id={`${id}-cancel`} aria-label={`Отменить редактирование ингредиента ${number}`} onClick={onCancel}>
             <span aria-hidden="true">✕</span>
           </button>
         </>
       ) : (
         <>
-          {onEdit && <button type="button" className="ingf__row-action" aria-label={`Редактировать ингредиент ${number}`} onClick={onEdit}>
+          {onEdit && <button type="button" className="ingf__row-action" id={`${id}-edit`} aria-label={`Редактировать ингредиент ${number}`} onClick={onEdit}>
             <img src={editIcon} alt="" width={28} height={28} />
           </button>}
           <button
             type="button"
             className="ingf__remove"
-            aria-label={`Удалить ингредиент ${number}${row.product ? `: ${row.product.title}` : ''}`}
+            id={`${id}-remove`} aria-label={`Удалить ингредиент ${number}${row.product ? `: ${row.product.title}` : ''}`}
             onClick={onRemove}
           >
             <span aria-hidden="true">✕</span>

@@ -10,7 +10,7 @@ export default function RecipeEditPage() {
   const { keycloak, initialized } = useKeycloak()
   if (!initialized) return <p role="status">Проверка авторизации…</p>
   if (!keycloak.authenticated) return <main><p>Для редактирования рецепта необходимо войти</p>
-    <button onClick={() => void keycloak.login({ redirectUri: window.location.href })}>Войти</button></main>
+    <button id="recipe-edit-login" onClick={() => void keycloak.login({ redirectUri: window.location.href })}>Войти</button></main>
   return <LoadedEditor key={id} id={id} />
 }
 function LoadedEditor({ id }: { id: string }) {

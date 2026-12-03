@@ -14,8 +14,8 @@ export default function DeleteDialog({ title, onCancel, onConfirm }: Props) {
   return <dialog ref={ref} className="delete-dialog" aria-labelledby={id} onCancel={onCancel}>
     <h2 id={id}>{title}</h2>
     <div className="delete-dialog-actions">
-      <button type="button" onClick={onConfirm}>Удалить</button>
-      <button type="button" autoFocus onClick={onCancel}>Отмена</button>
+      <button id="delete-dialog-confirm" type="button" onClick={onConfirm}>Удалить</button>
+      <button id="delete-dialog-cancel" type="button" autoFocus onClick={onCancel}>Отмена</button>
     </div>
   </dialog>
 }
