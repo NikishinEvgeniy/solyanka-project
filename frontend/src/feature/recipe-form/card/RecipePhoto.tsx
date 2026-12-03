@@ -25,7 +25,7 @@ export function RecipePhoto({ image, existingUrl, error, onChange, onRemove }: P
           <strong>Фото блюда</strong>
           <p>{image?.name || (existingUrl ? 'Текущее фото' : 'Файл не выбран. Форматы: JPG, PNG. До 10 МБ')}</p>
         </div>
-        <input ref={input} type="file" accept="image/jpeg,image/png" aria-label="Фото блюда"
+        <input id="recipe-photo-file" ref={input} type="file" accept="image/jpeg,image/png" aria-label="Фото блюда"
           aria-invalid={Boolean(error)} aria-describedby={error ? 'image-error' : undefined}
           onChange={event => {
             const file = event.currentTarget.files?.[0]
@@ -33,8 +33,8 @@ export function RecipePhoto({ image, existingUrl, error, onChange, onRemove }: P
             event.currentTarget.value = ''
           }} />
         <div className="recipe-photo-actions">
-          <button type="button" onClick={() => input.current?.click()}>Добавить фото</button>
-          {(image || existingUrl) && <button type="button" onClick={onRemove}>Удалить фото</button>}
+          <button id="recipe-photo-add" type="button" onClick={() => input.current?.click()}>Добавить фото</button>
+          {(image || existingUrl) && <button id="recipe-photo-remove" type="button" onClick={onRemove}>Удалить фото</button>}
         </div>
       </div>
       {(existingUrl || (image && !error)) && (

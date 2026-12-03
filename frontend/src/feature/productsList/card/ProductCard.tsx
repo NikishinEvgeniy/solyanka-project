@@ -10,6 +10,7 @@ export function ProductCard({ product, isSelected, onSelect }: ProductCardProps)
   return (
     <label className={`product-option ${isSelected ? 'is-selected' : ''}`}>
       <input
+        id={`product-picker-option-${product.id}`}
         type="radio"
         name="product-selection"
         checked={isSelected}
