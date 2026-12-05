@@ -4,20 +4,20 @@ import RecipeCard from '../card/RecipeCard.tsx';
 import RecipeDescription from '../card/RecipeDescription.tsx';
 import { useRecipe } from '../hooks/useRecipe';
 import RecipesNotFound from '../RecipesNotFound';
+import ServerLoadError from '../../../library/feedback/ServerLoadError';
 
 type Props = { id?: string };
 
 const RecipePageContent = ({ id }: Props) => {
     const { keycloak } = useKeycloak();
-    const { data: recipe, isPending, isError, error } = useRecipe(id);
+    const { data: recipe, isPending, isError, refetch } = useRecipe(id);
 
     if (isPending) return <main className="recipe-main">Загрузка...</main>;
 
     if (isError) {
-        const message = error instanceof Error ? error.message : 'Неизвестная ошибка';
         return (
-            <main className="recipe-main">
-                <div className="recipe-menu__error" role="alert">{message}</div>
+            <main className="recipe-load-error">
+                <ServerLoadError onRetry={() => void refetch()} />
             </main>
         );
     }
