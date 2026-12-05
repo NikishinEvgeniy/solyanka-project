@@ -15,7 +15,7 @@ type Props = {
   /** Блокирует все поля (например, пока идёт сохранение). */
   disabled?: boolean
   savedRows?: IngredientRow[]
-  onAddRow?: (row: IngredientRow) => Promise<boolean>
+  onSaveRow?: (row: IngredientRow) => Promise<boolean>
   onDeleteRow?: (id: number) => Promise<boolean>
   emptyError?: string
   /** Заголовок панели. */
@@ -26,11 +26,10 @@ type Props = {
 
 type Draft = { row: IngredientRow; isNew?: boolean; errors?: IngredientRowErrors }
 
-export default function IngredientsForm({ form, disabled, savedRows, onAddRow, onDeleteRow, title = 'Ингредиенты', className, emptyError }: Props) {
+export default function IngredientsForm({ form, disabled, savedRows, onSaveRow, onDeleteRow, title = 'Ингредиенты', className, emptyError }: Props) {
   const editRows = savedRows !== undefined
   const { errors, updateRow, removeRow, addRow } = form
-  const [localEdits, setLocalEdits] = useState<Record<string, IngredientRow>>({})
-  const rows = savedRows?.map(row => localEdits[row.key] ?? row) ?? form.rows
+  const rows = savedRows ?? form.rows
   const [pickerRowKey, setPickerRowKey] = useState<string | null>(null)
   const [deletedRow, setDeletedRow] = useState<string | null>(null)
   const [removeKey, setRemoveKey] = useState<string | null>(null)
@@ -62,11 +61,7 @@ export default function IngredientsForm({ form, disabled, savedRows, onAddRow, o
       setDrafts(current => ({ ...current, [row.key]: { row, isNew, errors: rowErrors } }))
       return
     }
-    if (isNew) {
-      if (!await onAddRow?.(row)) return
-    } else {
-      setLocalEdits(current => ({ ...current, [row.key]: row }))
-    }
+    if (!await onSaveRow?.(row)) return
     finishEdit(row.key)
   }
 
@@ -131,7 +126,7 @@ export default function IngredientsForm({ form, disabled, savedRows, onAddRow, o
       )}
 
       <div className="ingf__footer">
-        <button type="button" className="ingf__add" onClick={addIngredient}>Добавить ингредиент</button>
+        <button id="recipe-ingredient-add" type="button" className="ingf__add" onClick={addIngredient}>Добавить ингредиент</button>
         <span className="ingf__hint">* Обязательные поля</span>
       </div>
 

@@ -47,35 +47,19 @@
   background-size: clamp(92px, 14vw, 270px) clamp(92px, 14vw, 270px);
 }
 
-.recipe-load-error-band {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(16px, 3.4vw, 68px);
+.recipe-load-error .catalog-error-band {
   padding: clamp(24px, 9vh, 97px) var(--page-padding);
-  color: #fff1d3;
-  background: url('../../assets/images/error-tomato.svg') center / auto 72% no-repeat, #b66240e8;
+  background-size: auto 72%;
 }
 
-.recipe-load-error-band img { width: clamp(96px, 18vw, 341px); height: auto; }
-.recipe-load-error-band h1 { margin: 0; font-size: clamp(24px, 2.1vw, 40px); line-height: 1.15; }
-.recipe-load-error-band p {
+.recipe-load-error .catalog-error-band h1 {
   margin: 0;
-  font: italic 400 clamp(16px, 1.7vw, 32px)/1.2 'Brygada 1918', Georgia, serif;
-}
-.recipe-load-error-band button {
-  margin-top: 12px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-decoration: underline;
-  cursor: pointer;
+  font-size: clamp(24px, 2.1vw, 40px);
+  line-height: 1.15;
 }
 
 @media (max-width: 560px) {
-  .recipe-load-error-band { flex-direction: column; text-align: center; }
+  .recipe-load-error .catalog-error-band { flex-direction: column; text-align: center; }
 }
 
 /* --- ВЕРХНИЕ КНОПКИ (НАЗАД / РЕДАКТИРОВАТЬ / УДАЛИТЬ) --- */

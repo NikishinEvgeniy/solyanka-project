@@ -9,6 +9,8 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.util.UUID;
+
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
@@ -30,7 +32,8 @@ class RecipeByIdControllerTest extends AbstractIntegrationTest {
     void shouldReturnRecipeWhenIncomingRequestIsApiRecipesGetById() {
         // Arrange
         int expectedIngredientsSize = 3;
-        final long RECIPE_ID_IN_DATABASE = 1;
+        final long RECIPE_ID_IN_DATABASE = 9999;
+        UUID authorId = UUID.fromString("11111111-1111-1111-1111-111111111111");
 
         // Act && Assert
         mockMvc.perform(get("/api/v1/recipes/{id}", RECIPE_ID_IN_DATABASE).with(jwt()))
@@ -40,6 +43,7 @@ class RecipeByIdControllerTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.title").isNotEmpty())
                 .andExpect(jsonPath("$.description").isNotEmpty())
                 .andExpect(jsonPath("$.image_url").hasJsonPath())
+                .andExpect(jsonPath("$.author_id").value(authorId.toString()))
                 .andExpect(jsonPath("$.ingredients", hasSize(expectedIngredientsSize)));
     }
 
