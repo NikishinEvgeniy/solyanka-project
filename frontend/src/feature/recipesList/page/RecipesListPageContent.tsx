@@ -15,10 +15,6 @@ export function RecipesListPageContent() {
   const { data: allRecipes, isLoading, isError, refetch } = useRecipes()
   const [selectedPage, setPage] = useState(1)
   const [filters, setFilters] = useState(emptyFilters)
-  const authors = new Map<string, string>()
-  for (const recipe of allRecipes ?? []) {
-    if (recipe.authorId) authors.set(recipe.authorId, recipe.authorName || recipe.authorId)
-  }
   const candidates = filterRecipes(allRecipes ?? [], filters)
   const products = filters.products.filter(product => filters.checkedIds.includes(product.id))
   const byProducts = useRecipesByProducts(candidates, products)
@@ -74,7 +70,6 @@ export function RecipesListPageContent() {
       <div className="catalog-results">
         <RecipeFiltersPanel
           filters={filters}
-          authors={authors}
           onChange={next => { setFilters(next); setPage(1) }}
         />
         {productError ? (

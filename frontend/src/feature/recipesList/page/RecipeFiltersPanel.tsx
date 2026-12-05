@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useState } from 'react'
 import ProductsListModal from '../../productsList/ProductsListModal'
 import type { Product } from '../../productsList/model/Product'
 import { emptyFilters, type RecipeFilters } from '../model/recipeFilters'
@@ -6,18 +6,12 @@ import { emptyFilters, type RecipeFilters } from '../model/recipeFilters'
 type Props = {
   filters: RecipeFilters
   onChange: (filters: RecipeFilters) => void
-  authors: Map<string, string>
 }
 
-export function RecipeFiltersPanel({ filters, onChange, authors }: Props) {
+export function RecipeFiltersPanel({ filters, onChange }: Props) {
   const [isOpen, setOpen] = useState(false)
   const [selectedId, setSelectedId] = useState<number>()
-  const authorListId = useId()
-  const nameCounts = new Map<string, number>()
-  for (const name of authors.values()) nameCounts.set(name, (nameCounts.get(name) ?? 0) + 1)
-  const authorOptions = new Map([...authors].map(([id, name]) =>
-    [nameCounts.get(name) === 1 ? name : `${name} (${id})`, id],
-  ))
+  const [authorText, setAuthorText] = useState('')
 
   function addProduct(product: Product) {
     setOpen(false)
@@ -38,15 +32,7 @@ export function RecipeFiltersPanel({ filters, onChange, authors }: Props) {
         <input type="search" aria-label="Найти по названию" placeholder="Найти по названию"
           value={filters.title} onChange={event => onChange({ ...filters, title: event.target.value })} />
         <input type="text" aria-label="Найти по автору" placeholder="Найти по автору"
-          value={filters.authorSearch} list={authorListId} disabled={!authors.size}
-          title={!authors.size ? 'Данные об авторах недоступны' : undefined}
-          onChange={event => {
-            const authorSearch = event.target.value
-            onChange({ ...filters, authorSearch, authorId: authorOptions.get(authorSearch) ?? '' })
-          }} />
-        <datalist id={authorListId}>
-          {[...authorOptions.keys()].map(label => <option key={label} value={label} />)}
-        </datalist>
+          value={authorText} onChange={event => setAuthorText(event.target.value)} />
       </div>
       <fieldset>
         <legend>Продукт</legend>
@@ -66,6 +52,7 @@ export function RecipeFiltersPanel({ filters, onChange, authors }: Props) {
       <button type="button" className="add-recipe-btn" onClick={() => setOpen(true)}>Добавить продукт</button>
       <button type="button" className="recipe-filters-reset" onClick={() => {
         setSelectedId(undefined)
+        setAuthorText('')
         onChange(emptyFilters)
       }}>Сбросить всё</button>
       <ProductsListModal isOpen={isOpen} onClose={() => setOpen(false)} onSelect={addProduct}

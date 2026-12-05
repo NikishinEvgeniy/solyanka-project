@@ -5,8 +5,6 @@ import { useKeycloak } from '@react-keycloak/web';
 type ServerRecipe = {
   id: number;
   title: string;
-  author_id?: string;
-  author_name?: string;
   image_url: string;
 };
 
@@ -44,8 +42,6 @@ export async function fetchRecipes(token: string, signal?: AbortSignal) {
   return recipes.map((item) => ({
     id: item.id,
     title: item.title,
-    authorId: item.author_id,
-    authorName: item.author_name,
     imageUrl: item.image_url,
   }));
 }
