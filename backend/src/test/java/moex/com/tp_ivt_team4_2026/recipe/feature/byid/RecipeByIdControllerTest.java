@@ -2,6 +2,7 @@ package moex.com.tp_ivt_team4_2026.recipe.feature.byid;
 
 import lombok.SneakyThrows;
 import moex.com.tp_ivt_team4_2026.library.AbstractIntegrationTest;
+import moex.com.tp_ivt_team4_2026.library.FullSpringContextTest;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,9 +20,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+@FullSpringContextTest
 @DisplayName("Проверка работоспособности домена [Recipe]")
 @Sql(value = "/mock-recipes.sql", executionPhase = Sql.ExecutionPhase.BEFORE_TEST_CLASS)
-class RecipeByIdControllerTest extends AbstractIntegrationTest {
+class RecipeByIdControllerTest {
 
     @Autowired
     private MockMvc mockMvc;

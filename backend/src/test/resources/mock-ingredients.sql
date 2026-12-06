@@ -4,13 +4,14 @@ VALUES ('Борщ',           'Классический борщ',        NULL, 
 INSERT INTO solyanka.products (title, image_url)
 VALUES ('P1',   NULL),
        ('P2', NULL),
-       ('P3',   NULL);
-
-INSERT INTO solyanka.ingredients (recipe_id, product_id, amount, unit)
+       ('P3',   NULL)
+ON CONFLICT DO NOTHING;
+INSERT INTO solyanka.ingredients (id, recipe_id, product_id, amount, unit)
 VALUES
-    ((SELECT id FROM solyanka.recipes  WHERE title = 'Борщ'   LIMIT 1),
+    (1, (SELECT id FROM solyanka.recipes  WHERE title = 'Борщ'   LIMIT 1),
      (SELECT id FROM solyanka.products WHERE title = 'P1' LIMIT 1), 200.0, 'г'),
-    ((SELECT id FROM solyanka.recipes  WHERE title = 'Борщ'   LIMIT 1),
+    (2, (SELECT id FROM solyanka.recipes  WHERE title = 'Борщ'   LIMIT 1),
      (SELECT id FROM solyanka.products WHERE title = 'P2' LIMIT 1), 300.0, 'г'),
-    ((SELECT id FROM solyanka.recipes  WHERE title = 'Борщ'   LIMIT 1),
-     (SELECT id FROM solyanka.products WHERE title = 'P3' LIMIT 1), 100.0, 'г');
+    (3, (SELECT id FROM solyanka.recipes  WHERE title = 'Борщ'   LIMIT 1),
+     (SELECT id FROM solyanka.products WHERE title = 'P3' LIMIT 1), 100.0, 'г')
+ON CONFLICT DO NOTHING;
