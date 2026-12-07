@@ -23,6 +23,31 @@ paths:
             type: integer
             format: int32
             minimum: 1
+        - name: title
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 100
+            nullable: true
+        - name: author_id
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+            nullable: true
+        - name: ingredients
+          in: query
+          required: false
+          style: form
+          explode: true
+          schema:
+            type: array
+            nullable: true
+            items:
+              type: string
+              maxLength: 50
       responses:
         '200':
           description: Успешное получение списка рецептов

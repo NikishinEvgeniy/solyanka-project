@@ -13,6 +13,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+import java.util.UUID;
+
 /**
  * <center><b>Класс контроллер</b></center>
  * <p>
@@ -30,7 +33,9 @@ public class RecipeListController implements RecipeListApi {
     private final RecipeListService recipeListService;
 
     @Override
-    public ResponseEntity<RecipeListResponseV1> getRecipes(Integer page, Integer size) {
+    public ResponseEntity<RecipeListResponseV1> getRecipes(Integer page, Integer size,
+                                                           String title, UUID author_id,
+                                                           List<String> products) {
         Pageable pageable = PageRequest.of(page, size);
         RecipeListDto dto = recipeListService.handle(pageable);
         return ResponseEntity.ok(recipeListMapper.map(dto));
