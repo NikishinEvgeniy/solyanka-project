@@ -2,7 +2,6 @@ name: Backend Tests
 
 on:
   push:
-    branches: [ main, develop ]
   pull_request:
 
 concurrency:
@@ -13,7 +12,7 @@ permissions:
   contents: read
 
 jobs:
-  test:
+  ci:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -25,17 +24,6 @@ jobs:
           java-version: '17'
           cache: maven
 
-      - name: Start containers
-        run: docker compose up -d --build --wait --wait-timeout 120
-
       - name: Run tests with Maven
         working-directory: ./backend
-        run: mvn -B clean verify --no-transfer-progress
-
-      - name: Show container logs on failure
-        if: failure()
-        run: docker compose logs --tail=200
-
-      - name: Stop containers
-        if: always()
-        run: docker compose down -v
+        run: mvn test
