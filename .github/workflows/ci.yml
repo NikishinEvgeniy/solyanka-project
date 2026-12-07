@@ -24,6 +24,9 @@ jobs:
           java-version: '17'
           cache: maven
 
+      - name: Copy env file
+        run: cp .env.example .env
+
       - name: Run tests with Maven
         working-directory: ./backend
         run: mvn test
