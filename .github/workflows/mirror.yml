@@ -13,3 +13,26 @@ jobs:
           cd repo.git
           git remote add github https://x-access-token:${{ secrets.TOKEN }}@github.com/${{ github.repository }}.git
           git push --mirror github
+  deploy:
+    runs-on: ubuntu-22.04
+    needs: job-mirror
+    steps:
+      - name: Deploy via SSH
+      - uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            cd ~/solyanka/solyanka-project
+            git pull origin master
+            cat > .env <<'EOF'
+            MINIO_ACCESS_KEY=${{ secrets.MINIO_ACCESS_KEY }}
+            MINIO_SECRET_KEY=${{ secrets.MINIO_SECRET_KEY }}
+            KC_BOOTSTRAP_ADMIN_USERNAME=${{ secrets.KC_BOOTSTRAP_ADMIN_USERNAME }}
+            KC_BOOTSTRAP_ADMIN_PASSWORD=${{ secrets.KC_BOOTSTRAP_ADMIN_PASSWORD }}
+            POSTGRES_USER=${{ secrets.POSTGRES_USER }}
+            POSTGRES_PASSWORD=${{ secrets.POSTGRES_PASSWORD }}
+            EOF
+            docker compose down
+            docker compose up -d --build
