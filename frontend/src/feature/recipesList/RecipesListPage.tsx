@@ -2,10 +2,10 @@
 import { RecipesListPageContent } from './page/RecipesListPageContent';
 import CatalogLayout from './CatalogLayout';
 
-export const RecipesListPage = () => {
+export const RecipesListPage = ({ mine = false }: { mine?: boolean }) => {
   return (
     <CatalogLayout>
-      <RecipesListPageContent />
+      <RecipesListPageContent mine={mine} />
     </CatalogLayout>
   );
 };

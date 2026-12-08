@@ -59,7 +59,10 @@ export default function RecipeFormContent({ recipe, onSave }: RecipeFormContentP
     setBusy(true)
     try {
       await keycloak.updateToken(30)
-      if (!keycloak.token) throw new Error('Сессия истекла. Войдите снова')
+      if (!keycloak.token) {
+        setNotice('Сессия истекла. Войдите снова')
+        return
+      }
       const normalized = title.trim().toLowerCase()
       if (!savedRecipe && normalized !== recipe?.title.trim().toLowerCase()) {
         const recipes = await fetchRecipes(keycloak.token)
@@ -78,7 +81,7 @@ export default function RecipeFormContent({ recipe, onSave }: RecipeFormContentP
           ingredientsForm.removeRow(ingredientsForm.rows[index].key)
         } catch (error) {
           const product = ingredientsForm.rows[index].product?.title
-          const message = error instanceof Error ? error.message : 'Не удалось добавить ингредиент'
+          const message = error instanceof Error && !(error instanceof TypeError) ? error.message : 'Не удалось добавить ингредиент'
           setNotice(`Рецепт сохранён. ${product}: ${message}`)
           await queryClient.invalidateQueries({ queryKey: ['recipe', String(saved.id)] })
           return
@@ -91,7 +94,9 @@ export default function RecipeFormContent({ recipe, onSave }: RecipeFormContentP
       if (error instanceof Error && 'status' in error && error.status === 409) {
         setErrors({ title: 'Рецепт с таким названием уже существует' })
       } else {
-        setNotice(error instanceof Error ? error.message : 'Ошибка сохранения. Попробуйте ещё раз.')
+        const clientError = error instanceof Error && 'status' in error &&
+          typeof error.status === 'number' && error.status >= 400 && error.status < 500
+        setNotice(clientError ? error.message : 'Ошибка сохранения')
       }
     } finally {
       submittingRef.current = false

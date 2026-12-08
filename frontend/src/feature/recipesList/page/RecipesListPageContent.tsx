@@ -11,18 +11,18 @@ import '../RecipesListPage.css'
 
 const PAGE_SIZE = 6
 
-export function RecipesListPageContent() {
+export function RecipesListPageContent({ mine }: { mine: boolean }) {
   const { data: allRecipes, isLoading, isError, refetch } = useRecipes()
   const [selectedPage, setPage] = useState(1)
   const [filters, setFilters] = useState(emptyFilters)
   const candidates = filterRecipes(allRecipes ?? [], filters)
   const products = filters.products.filter(product => filters.checkedIds.includes(product.id))
-  const byProducts = useRecipesByProducts(candidates, products)
-  const checkingProducts = products.length > 0 && candidates.length > 0
+  const byProducts = useRecipesByProducts(candidates, products, mine)
+  const checkingDetails = (mine || products.length > 0) && candidates.length > 0
   const matchedIds = new Set(byProducts.data)
-  const results = checkingProducts ? candidates.filter(recipe => matchedIds.has(recipe.id)) : candidates
-  const loading = isLoading || (checkingProducts && byProducts.isLoading)
-  const productError = checkingProducts && byProducts.isError
+  const results = checkingDetails ? candidates.filter(recipe => matchedIds.has(recipe.id)) : candidates
+  const loading = isLoading || (checkingDetails && byProducts.isLoading)
+  const productError = checkingDetails && byProducts.isError
 
   const totalItems = results.length
   const totalPages = Math.ceil(totalItems / PAGE_SIZE)
@@ -43,10 +43,13 @@ export function RecipesListPageContent() {
     return result
   }
 
-  if (isError) {
+  const title = mine ? 'Мои рецепты' : 'Каталог рецептов'
+  const ownerLoadError = mine && !products.length && productError
+
+  if (isError || ownerLoadError) {
     return (
-      <main className="catalog-error" aria-label="Каталог рецептов">
-        <ServerLoadError onRetry={() => void refetch()} />
+      <main className="catalog-error" aria-label={title}>
+        <ServerLoadError onRetry={() => void (isError ? refetch() : byProducts.refetch())} />
       </main>
     )
   }
@@ -54,7 +57,7 @@ export function RecipesListPageContent() {
   return (
     <main className="catalog-main">
       <div className="catalog-header">
-        <h1 className="catalog-title">Каталог рецептов</h1>
+        <h1 className="catalog-title">{title}</h1>
         <Link className="add-recipe-btn" to="/recipes/new">
           Добавить
         </Link>
@@ -62,6 +65,7 @@ export function RecipesListPageContent() {
 
       <div className="catalog-results">
         <RecipeFiltersPanel
+          showAuthor={!mine}
           filters={filters}
           onChange={next => { setFilters(next); setPage(1) }}
         />
