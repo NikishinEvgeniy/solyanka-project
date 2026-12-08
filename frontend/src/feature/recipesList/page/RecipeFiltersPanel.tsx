@@ -4,11 +4,12 @@ import type { Product } from '../../productsList/model/Product'
 import { emptyFilters, type RecipeFilters } from '../model/recipeFilters'
 
 type Props = {
+  showAuthor: boolean
   filters: RecipeFilters
   onChange: (filters: RecipeFilters) => void
 }
 
-export function RecipeFiltersPanel({ filters, onChange }: Props) {
+export function RecipeFiltersPanel({ filters, onChange, showAuthor }: Props) {
   const [isOpen, setOpen] = useState(false)
   const [selectedId, setSelectedId] = useState<number>()
   const [authorText, setAuthorText] = useState('')
@@ -31,8 +32,8 @@ export function RecipeFiltersPanel({ filters, onChange }: Props) {
         <span>Поиск</span>
         <input type="search" aria-label="Найти по названию" placeholder="Найти по названию"
           value={filters.title} onChange={event => onChange({ ...filters, title: event.target.value })} />
-        <input type="text" aria-label="Найти по автору" placeholder="Найти по автору"
-          value={authorText} onChange={event => setAuthorText(event.target.value)} />
+        {showAuthor && <input type="text" aria-label="Найти по автору" placeholder="Найти по автору"
+          value={authorText} onChange={event => setAuthorText(event.target.value)} />}
       </div>
       <fieldset>
         <legend>Продукт</legend>
