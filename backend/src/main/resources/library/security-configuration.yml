@@ -3,4 +3,4 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          jwk-set-uri: http://keycloak:9090/realms/solyanka/protocol/openid-connect/certs
+          jwk-set-uri: http://${HOST:keycloak}:9090/realms/solyanka/protocol/openid-connect/certs
