@@ -1,4 +1,4 @@
 spring:
   datasource:
-    url: jdbc:postgresql://postgres:5432/solyanka
+    url: jdbc:postgresql://${HOST:postgres}:5432/solyanka
     driver-class-name: org.postgresql.Driver
