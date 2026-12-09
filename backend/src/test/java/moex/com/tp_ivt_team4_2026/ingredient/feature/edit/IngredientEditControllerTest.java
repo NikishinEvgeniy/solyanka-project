@@ -33,7 +33,8 @@ public class IngredientEditControllerTest {
         SecurityMockMvcRequestPostProcessors.JwtRequestPostProcessor jwtConfiguration = jwt()
                 .jwt(builder -> builder.subject(author_id.toString()));
 
-        Long productId = 2L;
+        Long productId = 10000L;
+        Long ingredientId = 10000L;
         BigDecimal amount = BigDecimal.valueOf(4L);
         String unit = "Edited unit";
         String requestBody = String.format("""
@@ -45,7 +46,7 @@ public class IngredientEditControllerTest {
             """, productId, amount, unit);
 
         // Act & Assert
-        mockMvc.perform(put("/api/v1/recipes/1/ingredients/1")
+        mockMvc.perform(put("/api/v1/recipes/1/ingredients/%d".formatted(ingredientId))
                         .with(jwtConfiguration)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestBody))

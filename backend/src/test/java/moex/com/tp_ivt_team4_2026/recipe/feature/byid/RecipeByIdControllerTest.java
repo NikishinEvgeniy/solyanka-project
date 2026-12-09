@@ -34,7 +34,7 @@ class RecipeByIdControllerTest {
     void shouldReturnRecipeWhenIncomingRequestIsApiRecipesGetById() {
         // Arrange
         int expectedIngredientsSize = 3;
-        final long RECIPE_ID_IN_DATABASE = 9999;
+        final long RECIPE_ID_IN_DATABASE = 19999;
         UUID authorId = UUID.fromString("11111111-1111-1111-1111-111111111111");
 
         // Act && Assert

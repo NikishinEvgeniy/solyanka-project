@@ -36,7 +36,7 @@ class IngredientDeleteControllerTest {
     @DisplayName("Функционал DELETE [/api/v1/recipes/{recipe_id}/ingredients/{ingredient_id}] успешно удаляет ингредиент")
     void shouldSuccessfullyDeleteIngredientWhenIncomingRequestIsIngredientDelete() {
         // Arrange
-        final Long INGREDIENT_ID = 1L;
+        final Long INGREDIENT_ID = 10000L;
         final String EXPECTED_RESULT_MESSAGE = "Ингредиент успешно удалён";
 
         // Act && Assert
@@ -48,7 +48,7 @@ class IngredientDeleteControllerTest {
 
         // Assert
         assertAll(() -> {
-            //assertThat(existing).isPresent();
+            assertThat(existing).isPresent();
             assertThat(deleted).isNotPresent();
         });
     }
