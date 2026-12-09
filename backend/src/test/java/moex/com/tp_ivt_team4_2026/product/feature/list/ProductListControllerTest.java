@@ -2,6 +2,7 @@ package moex.com.tp_ivt_team4_2026.product.feature.list;
 
 import lombok.SneakyThrows;
 import moex.com.tp_ivt_team4_2026.library.AbstractIntegrationTest;
+import moex.com.tp_ivt_team4_2026.library.FullSpringContextTest;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,8 +15,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 
+@FullSpringContextTest
 @DisplayName("Проверка работоспособности домена [Products]")
-class ProductListControllerTest extends AbstractIntegrationTest {
+class ProductListControllerTest {
 
     @Autowired
     private MockMvc mockMvc;

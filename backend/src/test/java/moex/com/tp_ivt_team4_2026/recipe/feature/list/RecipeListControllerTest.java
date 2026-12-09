@@ -2,6 +2,7 @@ package moex.com.tp_ivt_team4_2026.recipe.feature.list;
 
 import lombok.SneakyThrows;
 import moex.com.tp_ivt_team4_2026.library.AbstractIntegrationTest;
+import moex.com.tp_ivt_team4_2026.library.FullSpringContextTest;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,8 +17,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 
+@FullSpringContextTest
+@Sql("/mock-recipes.sql")
 @DisplayName("Проверка работоспособности домена [Recipes]")
-class RecipeListControllerTest extends AbstractIntegrationTest {
+class RecipeListControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
@@ -27,7 +30,7 @@ class RecipeListControllerTest extends AbstractIntegrationTest {
     @DisplayName("Функционал GET [/api/v1/recipes] успешно возвращает список рецептов")
     void shouldReturnRecipeCardsWhenIncomingRequestIsApiRecipesGet() {
         // Arrange (migration)
-        final int RECIPES_COUNT_IN_DATABASE = 5;
+        final int RECIPES_COUNT_IN_DATABASE = 15;
         final int PAGE = 0;
         final int LIMIT = 4;
 
