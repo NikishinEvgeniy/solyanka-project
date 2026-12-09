@@ -1,12 +1,12 @@
 import '../feedback/feedback.css'
 import Keycloak, { type KeycloakInitOptions } from 'keycloak-js'
 
+const host = import.meta.env.VITE_API_BASE_URL ?? 'keycloak'
 const keycloak = new Keycloak({
-  url: import.meta.env.VITE_API_BASE_URL ?? 'http://keycloak:9090',
+  url: `http://${host}:9090`,
   realm: 'solyanka',
   clientId: 'solyanka-frontend',
 })
-
 // Show success only after Keycloak has established an authenticated session.
 const initialize = keycloak.init.bind(keycloak)
 keycloak.init = async (options) => {

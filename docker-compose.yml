@@ -49,6 +49,7 @@ services:
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
       SPRING_CLOUD_AWS_CREDENTIALS_ACCESS_KEY: ${MINIO_ACCESS_KEY}
       SPRING_CLOUD_AWS_CREDENTIALS_SECRET_KEY: ${MINIO_SECRET_KEY}
+      HOST: ${HOST}
     depends_on:
       postgres:
         condition: service_healthy
