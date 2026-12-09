@@ -2,7 +2,7 @@ import '../feedback/feedback.css'
 import Keycloak, { type KeycloakInitOptions } from 'keycloak-js'
 
 const keycloak = new Keycloak({
-  url: 'http://keycloak:9090',
+  url: import.meta.env.VITE_KEYCLOAK_URL ?? 'http://keycloak:9090',
   realm: 'solyanka',
   clientId: 'solyanka-frontend',
 })
