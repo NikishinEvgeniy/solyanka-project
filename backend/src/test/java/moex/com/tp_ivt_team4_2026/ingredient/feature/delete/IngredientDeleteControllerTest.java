@@ -4,6 +4,7 @@ import lombok.SneakyThrows;
 import moex.com.tp_ivt_team4_2026.ingredient.feature.delete.repository.IngredientDeleteRepository;
 import moex.com.tp_ivt_team4_2026.ingredient.model.Ingredient;
 import moex.com.tp_ivt_team4_2026.library.AbstractIntegrationTest;
+import moex.com.tp_ivt_team4_2026.library.FullSpringContextTest;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,9 +20,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+@FullSpringContextTest
 @Sql("/mock-ingredients.sql")
 @DisplayName("Проверка работоспособности домена [Ingredient]")
-class IngredientDeleteControllerTest extends AbstractIntegrationTest {
+class IngredientDeleteControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
@@ -34,7 +36,7 @@ class IngredientDeleteControllerTest extends AbstractIntegrationTest {
     @DisplayName("Функционал DELETE [/api/v1/recipes/{recipe_id}/ingredients/{ingredient_id}] успешно удаляет ингредиент")
     void shouldSuccessfullyDeleteIngredientWhenIncomingRequestIsIngredientDelete() {
         // Arrange
-        final Long INGREDIENT_ID = 1L;
+        final Long INGREDIENT_ID = 10000L;
         final String EXPECTED_RESULT_MESSAGE = "Ингредиент успешно удалён";
 
         // Act && Assert

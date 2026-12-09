@@ -2,6 +2,7 @@ package moex.com.tp_ivt_team4_2026.recipe.feature.delete;
 
 import lombok.SneakyThrows;
 import moex.com.tp_ivt_team4_2026.library.AbstractIntegrationTest;
+import moex.com.tp_ivt_team4_2026.library.FullSpringContextTest;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,9 +16,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+@FullSpringContextTest
 @Sql("/mock-recipes.sql")
 @DisplayName("Проверка работоспособности домена [Recipe]")
-class RecipeDeleteControllerTest extends AbstractIntegrationTest {
+class RecipeDeleteControllerTest {
     @Autowired
     private MockMvc mockMvc;
 

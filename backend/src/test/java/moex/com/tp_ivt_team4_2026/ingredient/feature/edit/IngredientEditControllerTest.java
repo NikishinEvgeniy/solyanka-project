@@ -1,9 +1,9 @@
 package moex.com.tp_ivt_team4_2026.ingredient.feature.edit;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.SneakyThrows;
 import moex.com.tp_ivt_team4_2026.library.AbstractIntegrationTest;
 import moex.com.tp_ivt_team4_2026.ingredient.feature.edit.repository.IngredientEditRepository;
+import moex.com.tp_ivt_team4_2026.library.FullSpringContextTest;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,9 +18,10 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+@FullSpringContextTest
 @Sql("/mock-ingredients.sql")
 @DisplayName("Проверка работоспособности домена [Ingredient] ")
-public class IngredientEditControllerTest extends AbstractIntegrationTest {
+public class IngredientEditControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
@@ -32,7 +33,8 @@ public class IngredientEditControllerTest extends AbstractIntegrationTest {
         SecurityMockMvcRequestPostProcessors.JwtRequestPostProcessor jwtConfiguration = jwt()
                 .jwt(builder -> builder.subject(author_id.toString()));
 
-        Long productId = 2L;
+        Long productId = 10000L;
+        Long ingredientId = 10000L;
         BigDecimal amount = BigDecimal.valueOf(4L);
         String unit = "Edited unit";
         String requestBody = String.format("""
@@ -44,7 +46,7 @@ public class IngredientEditControllerTest extends AbstractIntegrationTest {
             """, productId, amount, unit);
 
         // Act & Assert
-        mockMvc.perform(put("/api/v1/recipes/7/ingredients/1")
+        mockMvc.perform(put("/api/v1/recipes/1/ingredients/%d".formatted(ingredientId))
                         .with(jwtConfiguration)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestBody))

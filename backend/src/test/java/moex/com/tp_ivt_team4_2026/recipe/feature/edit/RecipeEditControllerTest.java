@@ -2,6 +2,7 @@ package moex.com.tp_ivt_team4_2026.recipe.feature.edit;
 
 import lombok.SneakyThrows;
 import moex.com.tp_ivt_team4_2026.library.AbstractIntegrationTest;
+import moex.com.tp_ivt_team4_2026.library.FullSpringContextTest;
 import moex.com.tp_ivt_team4_2026.recipe.feature.edit.repository.RecipeEditRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -21,9 +22,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+@FullSpringContextTest
 @Sql("/mock-recipes.sql")
 @DisplayName("Функционал PUT [/api/v1/recipes/{id}}] успешно изменяет рецепт")
-public class RecipeEditControllerTest extends AbstractIntegrationTest {
+public class RecipeEditControllerTest {
     @Autowired
     private MockMvc mockMvc;
     @Autowired
