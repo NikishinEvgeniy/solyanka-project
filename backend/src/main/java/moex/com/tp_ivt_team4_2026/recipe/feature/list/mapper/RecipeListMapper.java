@@ -43,7 +43,7 @@ public interface RecipeListMapper {
     @Mapping(target = "last",          source = "pageData.last")
     RecipeListResponseV1 map(RecipeListDto dto);
 
-    @Mapping(target = "recipes", source = "content")
+    @Mapping(target = "recipes", source = "recipes.content")
     @Mapping(target = "pageData", source = ".")
     RecipeListDto map(Page<Recipe> recipes);
 
