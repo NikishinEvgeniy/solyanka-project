@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import moex.com.tp_ivt_team4_2026.api.RecipeListApi;
 import moex.com.tp_ivt_team4_2026.model.RecipeListResponseV1;
 import moex.com.tp_ivt_team4_2026.recipe.feature.list.mapper.RecipeListMapper;
+import moex.com.tp_ivt_team4_2026.recipe.feature.list.model.RecipeFilterContextDto;
 import moex.com.tp_ivt_team4_2026.recipe.feature.list.model.RecipeListDto;
 import moex.com.tp_ivt_team4_2026.recipe.feature.list.service.RecipeListService;
 import moex.com.tp_ivt_team4_2026.recipe.model.Recipe;
@@ -37,7 +38,8 @@ public class RecipeListController implements RecipeListApi {
                                                            String title, UUID author_id,
                                                            List<String> products) {
         Pageable pageable = PageRequest.of(page, size);
-        RecipeListDto dto = recipeListService.handle(pageable);
+        RecipeFilterContextDto recipeFilterContextDto = recipeListMapper.map(pageable, title, author_id, products);
+        RecipeListDto dto = recipeListService.handle(recipeFilterContextDto);
         return ResponseEntity.ok(recipeListMapper.map(dto));
     }
 }
