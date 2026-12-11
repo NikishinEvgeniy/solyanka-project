@@ -1,11 +1,10 @@
 // recipesList/page/RecipesListPageContent.tsx
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useRecipePage, useRecipes } from '../hooks/useRecipes'
+import { useRecipePage } from '../hooks/useRecipes'
 import { RecipesList } from '../card/RecipesList'
 import { RecipeFiltersPanel } from './RecipeFiltersPanel'
-import { emptyFilters, filterRecipes } from '../model/recipeFilters'
-import { useRecipesByProducts } from '../hooks/useRecipesByProducts'
+import { emptyFilters } from '../model/recipeFilters'
 import ServerLoadError from '../../../library/feedback/ServerLoadError'
 import '../RecipesListPage.css'
 
@@ -19,40 +18,26 @@ export function RecipesListPageContent({ mine }: { mine: boolean }) {
   const searchTitle = filters.title.trim()
 
   useEffect(() => {
-    if (mine) return
     const timer = setTimeout(() => setDebouncedTitle(searchTitle), 300)
     return () => clearTimeout(timer)
-  }, [mine, searchTitle])
+  }, [searchTitle])
 
   const products = filters.products.filter(product => filters.checkedIds.includes(product.id))
-  const waitingForTitle = !mine && searchTitle !== '' && searchTitle !== debouncedTitle
+  const waitingForTitle = searchTitle !== '' && searchTitle !== debouncedTitle
   const catalog = useRecipePage({
     page: selectedPage - 1,
     limit: PAGE_SIZE,
     title: waitingForTitle ? debouncedTitle : searchTitle,
     ingredients: products.map(product => product.title),
-  }, !mine && !waitingForTitle)
+  }, !waitingForTitle, mine)
 
-  const { data: allRecipes, isLoading, isError, refetch } = useRecipes(mine)
-  const candidates = mine ? filterRecipes(allRecipes ?? [], filters) : []
-  const byProducts = useRecipesByProducts(candidates, mine ? products : [], mine)
-  const checkingDetails = mine && candidates.length > 0
-  const matchedIds = new Set(byProducts.data)
-  const results = checkingDetails ? candidates.filter(recipe => matchedIds.has(recipe.id)) : candidates
-  const loading = mine
-    ? isLoading || (checkingDetails && byProducts.isLoading)
-    : waitingForTitle || catalog.isLoading
-  const productError = checkingDetails && byProducts.isError
-
+  const loading = waitingForTitle || catalog.isLoading
   const catalogPage = waitingForTitle ? undefined : catalog.data
-  const totalPages = mine
-    ? Math.ceil(results.length / PAGE_SIZE)
-    : catalogPage?.totalPages ?? catalogPageCount
-  const page = mine || catalogPage ? Math.min(selectedPage, totalPages || 1) : selectedPage
-  const startIndex = (page - 1) * PAGE_SIZE
-  const currentRecipes = mine ? results.slice(startIndex, startIndex + PAGE_SIZE) : catalogPage?.recipes ?? []
+  const totalPages = catalogPage?.totalPages ?? catalogPageCount
+  const page = catalogPage ? Math.min(selectedPage, totalPages || 1) : selectedPage
+  const currentRecipes = catalogPage?.recipes ?? []
 
-  if (!mine && catalogPage) {
+  if (catalogPage) {
     // Keep pagination available while fetching another page of the same results.
     if (catalogPageCount !== totalPages) setCatalogPageCount(totalPages)
     if (selectedPage > page) setPage(page)
@@ -71,15 +56,6 @@ export function RecipesListPageContent({ mine }: { mine: boolean }) {
   }
 
   const title = mine ? 'Мои рецепты' : 'Каталог рецептов'
-  const ownerLoadError = mine && !products.length && productError
-
-  if (mine && (isError || ownerLoadError)) {
-    return (
-      <main className="catalog-error" aria-label={title}>
-        <ServerLoadError onRetry={() => void (isError ? refetch() : byProducts.refetch())} />
-      </main>
-    )
-  }
 
   return (
     <main className="catalog-main">
@@ -93,7 +69,6 @@ export function RecipesListPageContent({ mine }: { mine: boolean }) {
       <div className="catalog-results">
         <RecipeFiltersPanel
           showAuthor={!mine}
-          titleMaxLength={mine ? undefined : 100}
           filters={filters}
           onChange={next => {
             setFilters(next)
@@ -101,14 +76,9 @@ export function RecipesListPageContent({ mine }: { mine: boolean }) {
             setCatalogPageCount(0)
           }}
         />
-        {!mine && !waitingForTitle && catalog.isError ? (
+        {!waitingForTitle && catalog.isError ? (
           <div className="catalog-error">
             <ServerLoadError onRetry={() => void catalog.refetch()} />
-          </div>
-        ) : productError ? (
-          <div className="catalog-empty" role="alert">
-            Не удалось проверить ингредиенты
-            <button type="button" onClick={() => void byProducts.refetch()}>Попробовать снова</button>
           </div>
         ) : !loading && currentRecipes.length === 0 ? (
           <div className="catalog-empty" role="status">Ничего не найдено</div>
