@@ -14,7 +14,7 @@ const normalize = (text: string) => text.trim().toLowerCase()
 
 export function filterRecipes(recipes: Recipe[], filters: RecipeFilters) {
   const title = normalize(filters.title)
-  return recipes.filter(recipe => normalize(recipe.title).startsWith(title))
+  return recipes.filter(recipe => normalize(recipe.title).includes(title))
 }
 
 export function matchesProducts(recipe: RecipeData | null, products: Product[]) {

@@ -57,6 +57,7 @@ export default function RecipeFormContent({ recipe, onSave }: RecipeFormContentP
     if (Object.keys(validation).length > 0 || !ingredientsValid || needsIngredient) return
     submittingRef.current = true
     setBusy(true)
+    let recipeSaved = false
     try {
       await keycloak.updateToken(30)
       if (!keycloak.token) {
@@ -73,8 +74,8 @@ export default function RecipeFormContent({ recipe, onSave }: RecipeFormContentP
       }
       const ingredients = recipe ? [] : ingredientsForm.toPayload()
       const saved = savedRecipe ?? await onSave(keycloak.token, title, description, image)
+      recipeSaved = true
       setSavedRecipe(saved)
-      void queryClient.invalidateQueries({ queryKey: ['recipes'] })
       for (const [index, ingredient] of ingredients.entries()) {
         try {
           await addIngredient(keycloak.token, saved.id, ingredient)
@@ -99,6 +100,7 @@ export default function RecipeFormContent({ recipe, onSave }: RecipeFormContentP
         setNotice(clientError ? error.message : 'Ошибка сохранения')
       }
     } finally {
+      if (recipeSaved) void queryClient.invalidateQueries({ queryKey: ['recipes'] })
       submittingRef.current = false
       setBusy(false)
     }
