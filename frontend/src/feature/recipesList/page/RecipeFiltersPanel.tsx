@@ -5,12 +5,11 @@ import { emptyFilters, type RecipeFilters } from '../model/recipeFilters'
 
 type Props = {
   showAuthor: boolean
-  titleMaxLength?: number
   filters: RecipeFilters
   onChange: (filters: RecipeFilters) => void
 }
 
-export function RecipeFiltersPanel({ filters, onChange, showAuthor, titleMaxLength }: Props) {
+export function RecipeFiltersPanel({ filters, onChange, showAuthor }: Props) {
   const [isOpen, setOpen] = useState(false)
   const [selectedId, setSelectedId] = useState<number>()
   const [authorText, setAuthorText] = useState('')
@@ -32,7 +31,7 @@ export function RecipeFiltersPanel({ filters, onChange, showAuthor, titleMaxLeng
       <div className="recipe-filters-search">
         <span>Поиск</span>
         <input type="search" aria-label="Найти по названию" placeholder="Найти по названию"
-          maxLength={titleMaxLength} value={filters.title}
+          maxLength={100} value={filters.title}
           onChange={event => onChange({ ...filters, title: event.target.value })} />
         {showAuthor && <input type="text" aria-label="Найти по автору" placeholder="Найти по автору"
           value={authorText} onChange={event => setAuthorText(event.target.value)} />}

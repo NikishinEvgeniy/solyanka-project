@@ -19,6 +19,7 @@ type RecipePageRequest = {
   page: number;
   limit: number;
   title?: string;
+  authorId?: string;
   ingredients?: string[];
 };
 
@@ -33,11 +34,12 @@ const extractErrorMessage = async (response: Response): Promise<string> => {
 
 async function fetchRecipePage(
   token: string,
-  { page, limit, title, ingredients = [] }: RecipePageRequest,
+  { page, limit, title, authorId, ingredients = [] }: RecipePageRequest,
   signal?: AbortSignal,
 ) {
   const params = new URLSearchParams({ page: String(page), limit: String(limit) });
   if (title) params.set('title', title);
+  if (authorId) params.set('author_id', authorId);
   for (const ingredient of ingredients) params.append('ingredients', ingredient);
 
   const response = await fetch(`${recipeApiBase}/api/v1/recipes?${params}`, {
@@ -70,32 +72,21 @@ export async function fetchRecipes(token: string, signal?: AbortSignal) {
   }
 }
 
-function useRecipeListQuery<T>(
-  queryKey: readonly unknown[],
-  enabled: boolean,
-  request: (token: string, signal: AbortSignal) => Promise<T>,
-) {
+export function useRecipePage(params: Omit<RecipePageRequest, 'authorId'>, enabled: boolean, mine: boolean) {
   const { keycloak } = useKeycloak();
+  const authorId = mine ? keycloak.subject : undefined;
+  const filters = { ...params, authorId };
 
   return useQuery({
-    queryKey: [...queryKey, keycloak.subject],
-    enabled: enabled && keycloak.authenticated && !!keycloak.token,
+    queryKey: ['recipes', 'page', mine, filters, keycloak.subject],
+    enabled: enabled && keycloak.authenticated && !!keycloak.token && (!mine || !!authorId),
     queryFn: async ({ signal }) => {
       await keycloak.updateToken(30);
       const token = keycloak.token;
       if (!token) throw new Error('No token');
 
-      return request(token, signal);
+      if (mine && !authorId) throw new Error('No author ID');
+      return fetchRecipePage(token, filters, signal);
     },
   });
-}
-
-export function useRecipes(enabled: boolean) {
-  return useRecipeListQuery(['recipes', 'all'], enabled, fetchRecipes);
-}
-
-export function useRecipePage(params: RecipePageRequest, enabled: boolean) {
-  return useRecipeListQuery(['recipes', 'page', params], enabled, (token, signal) =>
-    fetchRecipePage(token, params, signal),
-  );
 }
