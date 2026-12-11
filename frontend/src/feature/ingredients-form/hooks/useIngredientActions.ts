@@ -26,6 +26,7 @@ export function useIngredientActions(recipeId: number | undefined, { submittingR
       await keycloak.updateToken(30)
       if (!keycloak.token) throw new Error('Сессия истекла. Войдите снова')
       await action(keycloak.token, recipeId)
+      void queryClient.invalidateQueries({ queryKey: ['recipes'] })
       // POST returns only a message. Reload the list to obtain the assigned ingredient ID.
       await queryClient.invalidateQueries({ queryKey: ['recipe', String(recipeId)] })
       return true
