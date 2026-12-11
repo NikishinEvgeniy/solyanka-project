@@ -1,6 +1,7 @@
 import { recipeApiBase } from '../../../library/api/recipeApiBase';
 import { useQuery } from '@tanstack/react-query';
 import { useKeycloak } from '@react-keycloak/web';
+import type { Recipe } from '../model/Recipe';
 
 type ServerRecipe = {
   id: number;
@@ -9,8 +10,16 @@ type ServerRecipe = {
 };
 
 type RecipesResponse = {
-  recipes: ServerRecipe[];
+  recipes: ServerRecipe[] | null;
   last: boolean;
+  totalPages: number;
+};
+
+type RecipePageRequest = {
+  page: number;
+  limit: number;
+  title?: string;
+  ingredients?: string[];
 };
 
 const extractErrorMessage = async (response: Response): Promise<string> => {
@@ -22,42 +31,71 @@ const extractErrorMessage = async (response: Response): Promise<string> => {
   }
 };
 
-export async function fetchRecipes(token: string, signal?: AbortSignal) {
-  const recipes: ServerRecipe[] = [];
-  for (let page = 0; ; page += 1) {
-    const response = await fetch(`${recipeApiBase}/api/v1/recipes?page=${page}&limit=100`, {
-      signal,
-      headers: { Authorization: `Bearer ${token}` },
-    });
+async function fetchRecipePage(
+  token: string,
+  { page, limit, title, ingredients = [] }: RecipePageRequest,
+  signal?: AbortSignal,
+) {
+  const params = new URLSearchParams({ page: String(page), limit: String(limit) });
+  if (title) params.set('title', title);
+  for (const ingredient of ingredients) params.append('ingredients', ingredient);
 
-    if (!response.ok) {
-      throw new Error(await extractErrorMessage(response));
-    }
+  const response = await fetch(`${recipeApiBase}/api/v1/recipes?${params}`, {
+    signal,
+    headers: { Authorization: `Bearer ${token}` },
+  });
 
-    const data = (await response.json()) as RecipesResponse;
-    recipes.push(...data.recipes);
-    if (data.last !== false) break;
+  if (!response.ok) {
+    throw new Error(await extractErrorMessage(response));
   }
 
-  return recipes.map((item) => ({
-    id: item.id,
-    title: item.title,
-    imageUrl: item.image_url,
-  }));
+  const data = (await response.json()) as RecipesResponse;
+  return {
+    totalPages: data.totalPages,
+    last: data.last,
+    recipes: (data.recipes ?? []).map((item) => ({
+      id: item.id,
+      title: item.title,
+      imageUrl: item.image_url,
+    })),
+  };
 }
 
-export const useRecipes = () => {
+export async function fetchRecipes(token: string, signal?: AbortSignal) {
+  const recipes: Recipe[] = [];
+  for (let page = 0; ; page += 1) {
+    const data = await fetchRecipePage(token, { page, limit: 100 }, signal);
+    recipes.push(...data.recipes);
+    if (data.last !== false) return recipes;
+  }
+}
+
+function useRecipeListQuery<T>(
+  queryKey: readonly unknown[],
+  enabled: boolean,
+  request: (token: string, signal: AbortSignal) => Promise<T>,
+) {
   const { keycloak } = useKeycloak();
 
   return useQuery({
-    queryKey: ['recipes'],
-    enabled: keycloak.authenticated && !!keycloak.token,
+    queryKey: [...queryKey, keycloak.subject],
+    enabled: enabled && keycloak.authenticated && !!keycloak.token,
     queryFn: async ({ signal }) => {
       await keycloak.updateToken(30);
       const token = keycloak.token;
       if (!token) throw new Error('No token');
 
-      return fetchRecipes(token, signal);
+      return request(token, signal);
     },
   });
-};
+}
+
+export function useRecipes(enabled: boolean) {
+  return useRecipeListQuery(['recipes', 'all'], enabled, fetchRecipes);
+}
+
+export function useRecipePage(params: RecipePageRequest, enabled: boolean) {
+  return useRecipeListQuery(['recipes', 'page', params], enabled, (token, signal) =>
+    fetchRecipePage(token, params, signal),
+  );
+}
