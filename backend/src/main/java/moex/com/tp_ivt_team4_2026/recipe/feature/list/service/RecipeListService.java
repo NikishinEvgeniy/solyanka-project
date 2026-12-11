@@ -1,5 +1,6 @@
 package moex.com.tp_ivt_team4_2026.recipe.feature.list.service;
 
+import moex.com.tp_ivt_team4_2026.recipe.feature.list.model.RecipeFilterContextDto;
 import moex.com.tp_ivt_team4_2026.recipe.feature.list.model.RecipeListDto;
 import org.springframework.data.domain.Pageable;
 
@@ -13,5 +14,5 @@ import org.springframework.data.domain.Pageable;
  * @since 11/11/26
  */
 public interface RecipeListService {
-    RecipeListDto handle(Pageable pageable);
+    RecipeListDto handle(RecipeFilterContextDto recipeFilterContextDto);
 }
