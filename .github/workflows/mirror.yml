@@ -5,8 +5,17 @@ on:
     branches:
       - master
 jobs:
+  job-mirror:
+    runs-on: ubuntu-22.04
+    steps:
+      - run: |
+          git clone --mirror https://${{ secrets.SFERA_LOGIN }}:${{ secrets.SFERA_PASSWORD }}@ssau.saas.sferaplatform.ru/app/sourcecode/api/tp_ivt_team4_2026/tp_ivt_team4_2026.git repo.git
+          cd repo.git
+          git remote add github https://x-access-token:${{ secrets.TOKEN }}@github.com/${{ github.repository }}.git
+          git push --mirror github
   test:
-    name: Backend Tests
+    name: test
+    needs: job-mirror
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -23,17 +32,9 @@ jobs:
       - name: Run tests with Maven
         working-directory: ./backend
         run: mvn test
-  job-mirror:
-    runs-on: ubuntu-22.04
-    steps:
-      - run: |
-          git clone --mirror https://${{ secrets.SFERA_LOGIN }}:${{ secrets.SFERA_PASSWORD }}@ssau.saas.sferaplatform.ru/app/sourcecode/api/tp_ivt_team4_2026/tp_ivt_team4_2026.git repo.git
-          cd repo.git
-          git remote add github https://x-access-token:${{ secrets.TOKEN }}@github.com/${{ github.repository }}.git
-          git push --mirror github
   deploy:
+    needs: test
     runs-on: ubuntu-22.04
-    needs: job-mirror
     steps:
       - name: Deploy via SSH
         uses: appleboy/ssh-action@v1.0.3
