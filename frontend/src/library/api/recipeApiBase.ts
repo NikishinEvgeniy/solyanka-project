@@ -1,1 +1,2 @@
-export const recipeApiBase = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080').replace(/\/$/, '')
+const host = import.meta.env.VITE_API_BASE_URL || 'localhost';
+export const recipeApiBase = `http://${host}:8080`;
