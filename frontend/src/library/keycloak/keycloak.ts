@@ -2,8 +2,9 @@ import '../feedback/feedback.css'
 import Keycloak, { type KeycloakInitOptions } from 'keycloak-js'
 
 const host = import.meta.env.VITE_API_BASE_URL || 'keycloak'
+const protocol = import.meta.env.VITE_API_BASE_URL ? 'https' : 'http'
 const keycloak = new Keycloak({
-  url: `http://${host}:9090`,
+  url: `${protocol}://${host}:9090`,
   realm: 'solyanka',
   clientId: 'solyanka-frontend',
 })
