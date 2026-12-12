@@ -45,4 +45,4 @@ jobs:
             HOST=${{ secrets.HOST }}
             EOF
             sudo docker-compose down
-            sudo docker-compose up -d --build
+            sudo docker-compose -f docker-compose-prod.yml up -d --build
