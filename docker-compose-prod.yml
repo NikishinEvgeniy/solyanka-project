@@ -1,0 +1,70 @@
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    command: start --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KC_BOOTSTRAP_ADMIN_USERNAME}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_BOOTSTRAP_ADMIN_PASSWORD}
+      KC_HOSTNAME: https://${HOST}:9090
+      KC_HTTPS_PORT: 9090
+      KC_HTTPS_CERTIFICATE_FILE: /opt/keycloak/certs/keycloak.crt
+      KC_HTTPS_CERTIFICATE_KEY_FILE: /opt/keycloak/certs/keycloak.key
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./docker/solyanka-realm.json:/opt/keycloak/data/import/realm.json:ro
+      - ./frontend/src/library/keycloak/solyanka:/opt/keycloak/themes/solyanka
+      - ~/certs/keycloak.crt:/opt/keycloak/certs/keycloak.crt:ro
+      - ~/certs/keycloak.key:/opt/keycloak/certs/keycloak.key:ro
+  minio:
+    image: rancher/mirrored-minio-minio:RELEASE.2020-07-13T18-09-56Z
+    environment:
+      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY}
+      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY}
+    ports:
+      - "9000:9000"
+    command: server /data
+    volumes:
+      - minio_data:/data
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: solyanka
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U admin -d solyanka" ]
+      interval: 5s
+      timeout: 5s
+      retries: 3
+  server:
+    build:
+      context: .
+      dockerfile: ./docker/Dockerfile.backend
+    ports:
+      - "8080:8080"
+    environment:
+      HOST: ${HOST}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      SPRING_CLOUD_AWS_CREDENTIALS_ACCESS_KEY: ${MINIO_ACCESS_KEY}
+      SPRING_CLOUD_AWS_CREDENTIALS_SECRET_KEY: ${MINIO_SECRET_KEY}
+    depends_on:
+      postgres:
+        condition: service_healthy
+  site:
+    build:
+      context: .
+      dockerfile: ./docker/Dockerfile.frontend
+      args:
+        VITE_API_BASE_URL: ${HOST}
+    ports:
+      - "3000:80"
+
+volumes:
+  minio_data:
+  postgres_data:
