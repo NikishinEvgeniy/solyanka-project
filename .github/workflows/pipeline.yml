@@ -34,7 +34,9 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
             cd ~/solyanka/solyanka-project
-            git pull origin master
+            git fetch --all
+            git reset --hard origin/master
+            git clean -fd
             cat > .env <<'EOF'
             MINIO_ACCESS_KEY=${{ secrets.MINIO_ACCESS_KEY }}
             MINIO_SECRET_KEY=${{ secrets.MINIO_SECRET_KEY }}
