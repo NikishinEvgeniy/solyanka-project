@@ -6,12 +6,6 @@ COPY backend/src ./src
 RUN mvn clean package -DskipTests -B
 
 FROM eclipse-temurin:21-jre-alpine
-COPY ./certs/keycloak.crt /tmp/keycloak.crt
-RUN keytool -importcert -trustcacerts -alias keycloak \
-    -file /tmp/keycloak.crt \
-    -keystore "$JAVA_HOME/lib/security/cacerts" \
-    -storepass changeit -noprompt \
- && rm /tmp/keycloak.crt
 WORKDIR /app
 RUN addgroup -S spring && adduser -S spring -G spring
 USER spring:spring
