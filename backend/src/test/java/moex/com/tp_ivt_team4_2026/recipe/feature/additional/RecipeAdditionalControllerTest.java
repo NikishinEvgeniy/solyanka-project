@@ -1,18 +1,21 @@
 package moex.com.tp_ivt_team4_2026.recipe.feature.additional;
 
 import lombok.SneakyThrows;
-import moex.com.tp_ivt_team4_2026.library.AbstractIntegrationTest;
 import moex.com.tp_ivt_team4_2026.library.FullSpringContextTest;
+import moex.com.tp_ivt_team4_2026.recipe.feature.additional.adapter.RecipeAdditionalS3Adapter;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.UUID;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -26,11 +29,16 @@ class RecipeAdditionalControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
+    @MockitoBean
+    private RecipeAdditionalS3Adapter recipeAdditionalS3AdapterImpl;
+
     @Test
     @SneakyThrows
     @DisplayName("Функционал POST [/api/v1/recipes}] успешно добавляет рецепт")
     void shouldAddRecipeWhenIncomingRequestIsMultipartRecipeAdd() {
         // Arrange
+        String mockFileUrl = "http://localhost:9000/recipes/132-12-2310";
+        when(recipeAdditionalS3AdapterImpl.toStorageReference(any())).thenReturn(mockFileUrl);
         UUID authorId = UUID.randomUUID();
         SecurityMockMvcRequestPostProcessors.JwtRequestPostProcessor jwtConfiguration = jwt()
                 .jwt(builder -> builder.subject(authorId.toString()));
@@ -57,6 +65,6 @@ class RecipeAdditionalControllerTest {
                 .andExpect(jsonPath("$.author_id").value(authorId.toString()))
                 .andExpect(jsonPath("$.created_at").exists())
                 .andExpect(jsonPath("$.updated_at").exists())
-                .andExpect(jsonPath("$.image_url").isEmpty());
+                .andExpect(jsonPath("$.image_url").value(mockFileUrl));
     }
 }
