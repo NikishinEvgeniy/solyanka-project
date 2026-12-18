@@ -12,7 +12,7 @@ services:
       KC_HTTPS_PORT: 9090
       KC_HTTPS_CERTIFICATE_FILE: /opt/keycloak/certs/keycloak.crt
       KC_HTTPS_CERTIFICATE_KEY_FILE: /opt/keycloak/certs/keycloak.key
-      KC_DB: solyanka
+      KC_DB: postgres
       KC_DB_URL: jdbc:postgresql://${HOST}:5432/solyanka
       KC_DB_USERNAME: ${POSTGRES_USER}
       KC_DB_PASSWORD: ${POSTGRES_PASSWORD}
