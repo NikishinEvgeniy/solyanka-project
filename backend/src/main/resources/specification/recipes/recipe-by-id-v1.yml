@@ -59,6 +59,11 @@ components:
           description: Список ингредиентов рецепта
           items:
             $ref: '#/components/schemas/IngredientCardDto'
+        created_at:
+          type: string
+          format: date-time
+          description: Время создания рецепта
+          example: "2026-12-18T13:37:50Z"
     IngredientCardDto:
       type: object
       required: [ id, title, amount, unit ]

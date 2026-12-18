@@ -1,4 +1,4 @@
-package moex.com.tp_ivt_team4_2026.library.security;
+package moex.com.tp_ivt_team4_2026.library.security.configuration;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

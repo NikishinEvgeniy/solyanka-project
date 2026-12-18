@@ -1,7 +1,6 @@
 package moex.com.tp_ivt_team4_2026.recipe.feature.byid;
 
 import lombok.SneakyThrows;
-import moex.com.tp_ivt_team4_2026.library.AbstractIntegrationTest;
 import moex.com.tp_ivt_team4_2026.library.FullSpringContextTest;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -46,6 +45,7 @@ class RecipeByIdControllerTest {
                 .andExpect(jsonPath("$.description").isNotEmpty())
                 .andExpect(jsonPath("$.image_url").hasJsonPath())
                 .andExpect(jsonPath("$.author_id").value(authorId.toString()))
+                .andExpect(jsonPath("$.created_at").exists())
                 .andExpect(jsonPath("$.ingredients", hasSize(expectedIngredientsSize)));
     }
 

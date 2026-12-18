@@ -7,3 +7,4 @@ spring:
       - classpath:library/security-configuration.yml
       - classpath:library/migration-configuration.yml
       - classpath:library/datasource-configuration.yml
+      - classpath:library/keycloak-admin-configuration.yml
