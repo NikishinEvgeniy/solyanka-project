@@ -1,8 +1,9 @@
 package moex.com.tp_ivt_team4_2026.recipe.feature.edit;
 
 import lombok.SneakyThrows;
-import moex.com.tp_ivt_team4_2026.library.AbstractIntegrationTest;
 import moex.com.tp_ivt_team4_2026.library.FullSpringContextTest;
+import moex.com.tp_ivt_team4_2026.library.security.author.byid.AuthorGateway;
+import moex.com.tp_ivt_team4_2026.library.security.author.byid.model.AuthorProfile;
 import moex.com.tp_ivt_team4_2026.recipe.feature.edit.repository.RecipeEditRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -11,14 +12,18 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.web.servlet.MockMvc;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
 import java.util.UUID;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -28,14 +33,19 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 public class RecipeEditControllerTest {
     @Autowired
     private MockMvc mockMvc;
+
     @Autowired
     private RecipeEditRepository recipeEditRepository;
 
+    @MockitoBean
+    private AuthorGateway authorGateway;
+
     @Test
     @SneakyThrows
-    void shouldEditRecipeWhenIncomingRequestIsMultipartRecipePut(){
+    void shouldEditRecipeWhenIncomingRequestIsMultipartRecipePut() {
         Long id = 1L;
-
+        String username = "example";
+        when(authorGateway.findByUUID(any())).thenReturn(new AuthorProfile(username));
         UUID authorId = UUID.randomUUID();
         SecurityMockMvcRequestPostProcessors.JwtRequestPostProcessor jwtConfiguration = jwt()
                 .jwt(builder -> builder.subject(authorId.toString()));
