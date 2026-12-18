@@ -2,17 +2,20 @@ package moex.com.tp_ivt_team4_2026.recipe.feature.byid;
 
 import lombok.SneakyThrows;
 import moex.com.tp_ivt_team4_2026.library.FullSpringContextTest;
+import moex.com.tp_ivt_team4_2026.library.security.author.byid.AuthorGateway;
+import moex.com.tp_ivt_team4_2026.library.security.author.byid.model.AuthorProfile;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.web.servlet.MockMvc;
 
-import java.util.UUID;
-
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -27,14 +30,18 @@ class RecipeByIdControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
+    @MockitoBean
+    private AuthorGateway authorGateway;
+
     @Test
     @SneakyThrows
     @DisplayName("Функционал GET [/api/v1/recipes/{id}] успешно возвращает рецепт")
     void shouldReturnRecipeWhenIncomingRequestIsApiRecipesGetById() {
         // Arrange
+        String username = "example";
+        when(authorGateway.findByUUID(any())).thenReturn(new AuthorProfile(username));
         int expectedIngredientsSize = 3;
         final long RECIPE_ID_IN_DATABASE = 19999;
-        UUID authorId = UUID.fromString("11111111-1111-1111-1111-111111111111");
 
         // Act && Assert
         mockMvc.perform(get("/api/v1/recipes/{id}", RECIPE_ID_IN_DATABASE).with(jwt()))
@@ -44,7 +51,7 @@ class RecipeByIdControllerTest {
                 .andExpect(jsonPath("$.title").isNotEmpty())
                 .andExpect(jsonPath("$.description").isNotEmpty())
                 .andExpect(jsonPath("$.image_url").hasJsonPath())
-                .andExpect(jsonPath("$.author_id").value(authorId.toString()))
+                .andExpect(jsonPath("$.author").value(username))
                 .andExpect(jsonPath("$.created_at").exists())
                 .andExpect(jsonPath("$.ingredients", hasSize(expectedIngredientsSize)));
     }

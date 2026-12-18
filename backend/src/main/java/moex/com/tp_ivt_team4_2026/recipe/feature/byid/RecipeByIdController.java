@@ -12,8 +12,10 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequiredArgsConstructor
 public class RecipeByIdController implements RecipeByIdApi {
+
     private final RecipeByIdMapper recipeByIdMapper;
     private final RecipeByIdService recipeByIdService;
+
     @Override
     public ResponseEntity<RecipeByIdResponseV1> getRecipeById(Long id){
         RecipeDto recipe = recipeByIdService.handle(id);
