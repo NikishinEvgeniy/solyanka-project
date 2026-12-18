@@ -26,7 +26,7 @@
   "oauth2DeviceCodeLifespan": 600,
   "oauth2DevicePollingInterval": 5,
   "enabled": true,
-  "sslRequired": "none",
+  "sslRequired": "external",
   "registrationAllowed": true,
   "registrationEmailAsUsername": false,
   "rememberMe": true,
@@ -810,7 +810,7 @@
         "http://localhost:5173/*"
       ],
       "webOrigins": [
-        "http://84.201.132.59:3000/*",
+        "http://84.201.132.59:3000",
         "http://localhost:3000",
         "http://localhost:5173"
       ],
