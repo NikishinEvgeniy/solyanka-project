@@ -6,6 +6,8 @@ import RecipeCreatePage from './feature/recipe-create/RecipeCreatePage'
 import RecipeEditPage from './feature/recipe-edit/RecipeEditPage'
 import TestModalPage from './feature/productsList/TestModalPage'
 import ProfilePage from './feature/profile/ProfilePage'
+import PrivacyPolicyPage from './feature/legal/PrivacyPolicyPage'
+import UserAgreementPage from './feature/legal/UserAgreementPage'
 import { useEffect, useRef, useState } from 'react'
 import { NoticeContext } from './library/feedback/notice'
 
@@ -27,6 +29,8 @@ function App() {
         <Route path="/recipes/:id" element={<RecipePage />} />
         <Route path="/my-recipes" element={<RecipesListPage key="mine" mine />} />
         <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/privacy" element={<PrivacyPolicyPage />} />
+        <Route path="/terms" element={<UserAgreementPage />} />
         <Route path="/products" element={<TestModalPage/>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
