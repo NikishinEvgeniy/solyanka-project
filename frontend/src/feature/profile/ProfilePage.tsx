@@ -6,7 +6,7 @@ import ProfileSummary from './ProfileSummary'
 import ProfileDetails from './ProfileDetails'
 import './ProfilePage.css'
 
-function ProfileContent({ login, email }: { login?: string; email?: string }) {
+function ProfileContent({ login, email, registered }: { registered?: number; login?: string; email?: string }) {
   const [photo, setPhoto] = useState<{ file: File; url: string }>()
   useEffect(() => () => {
     if (photo) URL.revokeObjectURL(photo.url)
@@ -14,7 +14,7 @@ function ProfileContent({ login, email }: { login?: string; email?: string }) {
 
   return (
     <div className="profile-layout">
-      <ProfileSummary login={login} email={email} photoUrl={photo?.url} />
+      <ProfileSummary registered={registered} login={login} email={email} photoUrl={photo?.url} />
       <ProfileDetails login={login} email={email} file={photo?.file}
         onPhotoSelected={file => setPhoto({ file, url: URL.createObjectURL(file) })} />
     </div>
@@ -32,7 +32,7 @@ export default function ProfilePage() {
       <main className="profile-main">
         <h1>Профиль пользователя</h1>
         {!initialized ? <p role="status">Загрузка профиля…</p> : keycloak.authenticated ? (
-          <ProfileContent key={keycloak.subject} login={login} email={email} />
+          <ProfileContent key={keycloak.subject} registered={keycloak.idTokenParsed?.created_at} login={login} email={email} />
         ) : <button type="button" onClick={() => void keycloak.login()}>Войти в профиль</button>}
       </main>
       <Footer />
