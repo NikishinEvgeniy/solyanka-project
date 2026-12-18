@@ -31,6 +31,9 @@ public class RecipeAdditionalS3AdapterImpl implements RecipeAdditionalS3Adapter 
 
     @Override
     public String toStorageReference(RecipeAdditionalRequestDto recipeAdditionalRequestDto) {
+        if (recipeAdditionalRequestDto.file() == null) {
+            return null;
+        }
         InputStream data = Try
                 .of(() -> recipeAdditionalRequestDto.file().getInputStream())
                 .getOrElseThrow(ex -> new AdditionalFileReadException(ex.getMessage()));
