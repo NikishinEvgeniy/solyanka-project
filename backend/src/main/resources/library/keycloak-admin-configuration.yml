@@ -1,6 +1,6 @@
 keycloak:
   admin:
-    server-url: https://${HOST:keycloak}
+    server-url: https://${HOST:keycloak}:9090
     realm: solyanka
     client-id:
     client-secret:
