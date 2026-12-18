@@ -17,7 +17,7 @@ export function useIngredientActions(recipeId: number | undefined, { submittingR
   const { keycloak } = useKeycloak()
   const queryClient = useQueryClient()
 
-  async function persistIngredient(action: (token: string, recipeId: number) => Promise<void>) {
+  async function persistIngredient(action: (token: string, recipeId: number) => Promise<void>, reportInDialog = false) {
     if (recipeId === undefined || submittingRef.current) return false
     submittingRef.current = true
     setBusy(true)
@@ -31,6 +31,7 @@ export function useIngredientActions(recipeId: number | undefined, { submittingR
       await queryClient.invalidateQueries({ queryKey: ['recipe', String(recipeId)] })
       return true
     } catch (error) {
+      if (reportInDialog) throw error
       setNotice(error instanceof Error ? error.message : 'Не удалось выполнить запрос')
       return false
     } finally {
@@ -60,7 +61,7 @@ export function useIngredientActions(recipeId: number | undefined, { submittingR
   }
 
   function deleteIngredientRow(id: number) {
-    return persistIngredient((token, recipeId) => deleteIngredient(token, recipeId, id))
+    return persistIngredient((token, recipeId) => deleteIngredient(token, recipeId, id), true)
   }
 
   return { saveIngredientRow, deleteIngredientRow }

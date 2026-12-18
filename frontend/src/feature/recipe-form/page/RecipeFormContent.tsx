@@ -1,3 +1,4 @@
+import { formatDate } from '../../../library/formatDate'
 import { NoticeContext } from '../../../library/feedback/notice'
 import { useContext, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
@@ -14,9 +15,11 @@ import type { RecipeData } from '../../recipe/model/Recipe'
 
 import { IngredientsForm, useIngredientsForm } from '../../ingredients-form'
 
+type SavedRecipe = Pick<RecipeData, 'id' | 'created_at'>
+
 export type RecipeFormContentProps = {
   recipe?: RecipeData
-  onSave: (token: string, title: string, description: string, image: File | undefined) => Promise<{ id: number }>
+  onSave: (token: string, title: string, description: string, image: File | undefined) => Promise<SavedRecipe>
 }
 
 export default function RecipeFormContent({ recipe, onSave }: RecipeFormContentProps) {
@@ -28,7 +31,7 @@ export default function RecipeFormContent({ recipe, onSave }: RecipeFormContentP
   const [description, setDescription] = useState(recipe?.description ?? '')
   const [image, setImage] = useState<File>()
   const [errors, setErrors] = useState<FieldErrors>({})
-  const [savedRecipe, setSavedRecipe] = useState<{ id: number }>()
+  const [savedRecipe, setSavedRecipe] = useState<SavedRecipe>()
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
   const [missingIngredient, setMissingIngredient] = useState(false)
@@ -76,6 +79,9 @@ export default function RecipeFormContent({ recipe, onSave }: RecipeFormContentP
       const saved = savedRecipe ?? await onSave(keycloak.token, title, description, image)
       recipeSaved = true
       setSavedRecipe(saved)
+      if (saved.created_at) {
+        queryClient.setQueryData(['recipeCreatedAt', saved.id], saved.created_at)
+      }
       for (const [index, ingredient] of ingredients.entries()) {
         try {
           await addIngredient(keycloak.token, saved.id, ingredient)
@@ -106,6 +112,7 @@ export default function RecipeFormContent({ recipe, onSave }: RecipeFormContentP
     }
   }
 
+  const cachedCreatedAt = recipe && queryClient.getQueryData<string>(['recipeCreatedAt', recipe.id])
   const author = keycloak.tokenParsed?.name || keycloak.tokenParsed?.preferred_username || 'Текущий пользователь'
   return <main className="recipe-editor-main">
       <h1>{recipe ? 'Редактирование рецепта' : 'Создание рецепта'}</h1>
@@ -139,7 +146,7 @@ export default function RecipeFormContent({ recipe, onSave }: RecipeFormContentP
           />
           <RecipeFormMetadata
             author={recipe ? '—' : author}
-            creationDate={recipe ? '—' : new Date().toLocaleDateString('ru-RU')}
+            creationDate={recipe ? formatDate(recipe.created_at ?? cachedCreatedAt) : new Date().toLocaleDateString('ru-RU')}
           />
           <IngredientsForm
             form={ingredientsForm}

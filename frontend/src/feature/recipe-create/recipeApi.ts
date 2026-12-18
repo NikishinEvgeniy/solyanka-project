@@ -6,7 +6,6 @@ export type Recipe = {
   description: string
   image_url?: string | null
   created_at?: string
-  updated_at?: string
 }
 
 export class RecipeApiError extends Error {

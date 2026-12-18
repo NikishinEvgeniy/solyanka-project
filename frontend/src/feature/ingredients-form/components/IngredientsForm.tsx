@@ -32,6 +32,7 @@ export default function IngredientsForm({ form, disabled, savedRows, onSaveRow, 
   const rows = savedRows ?? form.rows
   const [pickerRowKey, setPickerRowKey] = useState<string | null>(null)
   const [deletedRow, setDeletedRow] = useState<string | null>(null)
+  const [deleteFailed, setDeleteFailed] = useState(false)
   const [removeKey, setRemoveKey] = useState<string | null>(null)
   const [drafts, setDrafts] = useState<Record<string, Draft>>({})
   const titleId = useId()
@@ -113,7 +114,7 @@ export default function IngredientsForm({ form, disabled, savedRows, onSaveRow, 
                     if (editRows) changeDraft(row.key, { [field]: value })
                     else updateRow(row.key, { [field]: value }, field)
                   }}
-                  onRemove={() => setRemoveKey(row.key)}
+                  onRemove={() => { setDeleteFailed(false); setRemoveKey(row.key) }}
                 />
               )
             })}
@@ -132,14 +133,25 @@ export default function IngredientsForm({ form, disabled, savedRows, onSaveRow, 
 
       {removeKey !== null && <DeleteDialog
         title="Подтвердите удаление ингредиента"
+        pending={disabled}
+        errorMessage={deleteFailed ? 'Ошибка удаления ингредиента' : undefined}
         onCancel={() => setRemoveKey(null)}
         onConfirm={async () => {
           const row = rows.find(item => item.key === removeKey)
+          setDeleteFailed(false)
+          if (row?.ingredientId !== undefined) {
+            try {
+              if (!await onDeleteRow?.(row.ingredientId)) {
+                setRemoveKey(null)
+                return
+              }
+            } catch {
+              setDeleteFailed(true)
+              return
+            }
+          } else if (editRows) finishEdit(removeKey)
+          else removeRow(removeKey)
           setRemoveKey(null)
-          if (!row) return
-          if (row.ingredientId !== undefined) {
-            if (!await onDeleteRow?.(row.ingredientId)) return
-          } else removeRow(removeKey)
           setDeletedRow(removeKey)
         }}
       />}
