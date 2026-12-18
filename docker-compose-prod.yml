@@ -2,6 +2,9 @@ services:
   keycloak:
     image: quay.io/keycloak/keycloak:26.0
     command: start --import-realm
+    depends_on:
+      postgres:
+        condition: service_healthy
     environment:
       KC_BOOTSTRAP_ADMIN_USERNAME: ${KC_BOOTSTRAP_ADMIN_USERNAME}
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_BOOTSTRAP_ADMIN_PASSWORD}
@@ -9,6 +12,10 @@ services:
       KC_HTTPS_PORT: 9090
       KC_HTTPS_CERTIFICATE_FILE: /opt/keycloak/certs/keycloak.crt
       KC_HTTPS_CERTIFICATE_KEY_FILE: /opt/keycloak/certs/keycloak.key
+      KC_DB: solyanka
+      KC_DB_URL: jdbc:postgresql://${HOST}:5432/solyanka
+      KC_DB_USERNAME: ${POSTGRES_USER}
+      KC_DB_PASSWORD: ${POSTGRES_PASSWORD}
     ports:
       - "9090:9090"
     volumes:
