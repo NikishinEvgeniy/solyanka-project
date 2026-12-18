@@ -197,6 +197,9 @@
   flex-direction: column;
 }
 .catalog-viewport:has(.catalog-error) { flex: 1; height: auto; grid-template-rows: auto 1fr; }
+.catalog-list-error {
+  padding-block: 0;
+}
 
 .catalog-error-band {
   display: flex;

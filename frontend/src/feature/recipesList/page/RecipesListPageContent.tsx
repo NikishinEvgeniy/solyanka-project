@@ -57,6 +57,14 @@ export function RecipesListPageContent({ mine }: { mine: boolean }) {
 
   const title = mine ? 'Мои рецепты' : 'Каталог рецептов'
 
+  if (!waitingForTitle && catalog.isError) {
+    return (
+      <main className="catalog-error catalog-list-error" aria-label={title}>
+        <ServerLoadError onRetry={() => void catalog.refetch()} />
+      </main>
+    )
+  }
+
   return (
     <main className="catalog-main">
       <div className="catalog-header">
@@ -76,11 +84,7 @@ export function RecipesListPageContent({ mine }: { mine: boolean }) {
             setCatalogPageCount(0)
           }}
         />
-        {!waitingForTitle && catalog.isError ? (
-          <div className="catalog-error">
-            <ServerLoadError onRetry={() => void catalog.refetch()} />
-          </div>
-        ) : !loading && currentRecipes.length === 0 ? (
+        {!loading && currentRecipes.length === 0 ? (
           <div className="catalog-empty" role="status">Ничего не найдено</div>
         ) : (
           <RecipesList recipes={currentRecipes} isLoading={loading} skeletonCount={PAGE_SIZE} />
