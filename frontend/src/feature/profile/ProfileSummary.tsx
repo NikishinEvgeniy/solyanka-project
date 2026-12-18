@@ -1,4 +1,6 @@
-type Props = { login?: string; email?: string; photoUrl?: string }
+import { formatDate } from '../../library/formatDate'
+
+type Props = { registered?: number; login?: string; email?: string; photoUrl?: string }
 
 function loginInitials(login = '') {
   const [firstPart, secondPart] = login.match(/[\p{L}\p{N}]+/gu) ?? []
@@ -8,7 +10,7 @@ function loginInitials(login = '') {
   return (first[0] + (second ?? '')).toLocaleUpperCase('ru')
 }
 
-export default function ProfileSummary({ login, email, photoUrl }: Props) {
+export default function ProfileSummary({ login, email, photoUrl, registered }: Props) {
   return (
     <section className="profile-panel profile-summary" aria-label="Карточка пользователя">
       {photoUrl
@@ -16,7 +18,7 @@ export default function ProfileSummary({ login, email, photoUrl }: Props) {
         : <span className="profile-initials" aria-hidden="true">{loginInitials(login)}</span>}
       <h2>{login || 'Логин не указан'}</h2>
       <p>{email || 'Почта не указана'}</p>
-      <p className="profile-member-since">В базе с 00.00.00</p>
+      <p className="profile-member-since">Дата регистрации: {formatDate(registered)}</p>
     </section>
   )
 }
