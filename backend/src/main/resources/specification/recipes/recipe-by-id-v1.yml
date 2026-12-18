@@ -51,9 +51,9 @@ components:
         description:
           type: string
           description: Описание рецепта
-        author_id:
+        author:
           type: string
-          format: uuid
+          description: Логин автора рецепта
         ingredients:
           type: array
           description: Список ингредиентов рецепта
