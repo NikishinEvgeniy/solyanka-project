@@ -10,6 +10,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+import jakarta.validation.constraints.Pattern;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -46,6 +47,7 @@ public class Ingredient {
     @Column(nullable = false, precision = 10, scale = 5)
     private BigDecimal amount;
 
+    @Pattern(regexp = "^[a-zA-Zа-яА-ЯёЁ\\s]+$")
     @Column(nullable = false, length = 50)
     private String unit;
 }
