@@ -63,10 +63,10 @@ async function fetchRecipePage(
   };
 }
 
-export async function fetchRecipes(token: string, signal?: AbortSignal) {
+export async function fetchRecipes(token: string, signal?: AbortSignal, authorId?: string) {
   const recipes: Recipe[] = [];
   for (let page = 0; ; page += 1) {
-    const data = await fetchRecipePage(token, { page, limit: 100 }, signal);
+    const data = await fetchRecipePage(token, { page, limit: 100, authorId }, signal);
     recipes.push(...data.recipes);
     if (data.last !== false) return recipes;
   }
