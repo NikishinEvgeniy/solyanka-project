@@ -1,0 +1,8 @@
+databaseChangeLog:
+  - changeSet:
+      id: 007-drop-recipes
+      author: Leonid
+      changes:
+        - delete:
+            schemaName: solyanka
+            tableName: recipes
