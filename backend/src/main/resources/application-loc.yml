@@ -1,0 +1,10 @@
+spring:
+  application:
+    name: tp_ivt_team4_2026
+  config:
+    import:
+      - classpath:library/s3-configuration.yml
+      - classpath:library/security-configuration-loc.yml
+      - classpath:library/migration-configuration.yml
+      - classpath:library/datasource-configuration.yml
+      - classpath:library/keycloak-admin-configuration-loc.yml
