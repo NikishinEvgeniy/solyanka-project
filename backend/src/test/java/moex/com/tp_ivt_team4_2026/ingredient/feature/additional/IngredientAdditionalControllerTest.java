@@ -33,8 +33,8 @@ public class IngredientAdditionalControllerTest {
         UUID authorId = UUID.randomUUID();
         SecurityMockMvcRequestPostProcessors.JwtRequestPostProcessor jwtConfiguration = jwt()
                 .jwt(builder -> builder.subject(authorId.toString()));
-        Long recipeId = 1L;
-        Long productId = 1L;
+        Long recipeId = 19990L;
+        Long productId = 1997L;
         BigDecimal amount = BigDecimal.valueOf(1);
         String unit = "грамм";
         // Act & Assert
