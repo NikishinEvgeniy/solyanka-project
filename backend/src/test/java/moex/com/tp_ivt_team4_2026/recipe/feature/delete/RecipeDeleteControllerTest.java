@@ -28,7 +28,7 @@ class RecipeDeleteControllerTest {
     @DisplayName("Функционал DELETE [/api/v1/recipes/{id}] успешно удаляет рецепт")
     void shouldDeleteRecipeWhenIncomingRequestIsApiRecipeDelete() {
         // Arrange (migration)
-        final long RECIPE_ID = 1;
+        final long RECIPE_ID = 19999;
 
         // Act && Assert
         mockMvc.perform(delete("/api/v1/recipes/{id}", RECIPE_ID).with(jwt()))

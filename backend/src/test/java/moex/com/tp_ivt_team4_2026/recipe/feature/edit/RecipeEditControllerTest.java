@@ -43,7 +43,7 @@ public class RecipeEditControllerTest {
     @Test
     @SneakyThrows
     void shouldEditRecipeWhenIncomingRequestIsMultipartRecipePut() {
-        Long id = 1L;
+        Long id = 19999L;
         String username = "example";
         when(authorGateway.findByUUID(any())).thenReturn(new AuthorProfile(username));
         UUID authorId = UUID.randomUUID();

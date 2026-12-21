@@ -30,7 +30,7 @@ class RecipeListControllerTest {
     @DisplayName("Функционал GET [/api/v1/recipes] успешно возвращает список рецептов")
     void shouldReturnRecipeCardsWhenIncomingRequestIsApiRecipesGet() {
         // Arrange (migration)
-        final int RECIPES_COUNT_IN_DATABASE = 15;
+        final int RECIPES_COUNT_IN_DATABASE = 10;
         final int PAGE = 0;
         final int LIMIT = 4;
 
